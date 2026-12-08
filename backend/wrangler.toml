@@ -1,0 +1,18 @@
+# Optional: only needed if you deploy with the wrangler CLI.
+# (You can also do everything in the Cloudflare dashboard, see README.md.)
+name = "pizzacrm-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pizzacrm"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+# Set this to your GitHub Pages origin once it is live, e.g. "https://your-username.github.io"
+ALLOWED_ORIGINS = "*"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put MSG91_AUTHKEY
+#   npx wrangler secret put ADMIN_KEY        (optional, enables /api/admin/export)

@@ -1,0 +1,1989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bazaar Demo Store – Pendo Test Site</title>
+<style>
+  :root{--brand:#e8465a;--ink:#222a3a;--mut:#6b7385;--line:#e6e8ee;--bg:#f6f7fa;--card:#fff;--dark:#141a2a;--ok:#14855e;--gold:#f5a623}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:290px}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  /* demo bar */
+  #demoBar{background:var(--dark);color:#fff;font-size:12.5px}
+  #demoBar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 20px}
+  #demoBar .warn{background:#ffd54a;color:#222;padding:2px 10px;border-radius:4px;font-weight:700}
+  #demoBar button,#demoBar select{background:#26304a;color:#fff;border:1px solid #3b4870;border-radius:5px;padding:4px 10px}
+  #demoBar button:hover{background:#344068}
+  #demoBar .sp{flex:1}
+  #demoBar select{width:auto}
+  .st{background:#26304a;border-radius:99px;padding:2px 10px}
+  .st.ok{outline:1px solid #35c996}.st.bad{outline:1px solid #ff6b6b}
+  /* header */
+  .top{background:#fff;border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:20px;padding:14px 20px}
+  .logo{font-size:24px;font-weight:800;color:var(--brand);text-decoration:none;letter-spacing:-.5px}
+  .logo span{color:var(--ink)}
+  .search{display:flex;width:100%}
+  .search input{flex:1;padding:9px 12px;border:1px solid #cfd4de;border-right:none;border-radius:8px 0 0 8px;font:inherit}
+  .search button{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:0 8px 8px 0;padding:0 16px}
+  .icons{display:flex;gap:10px;margin-left:auto}
+  .ibtn{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none}
+  .ibtn:hover{background:#f3f4f8}
+  .ibtn .n{position:absolute;top:-7px;right:-7px;background:var(--brand);color:#fff;border-radius:99px;font-size:11px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center}
+  nav.main{background:#fff;border-bottom:1px solid var(--line)}
+  nav.main .wrap{display:flex;gap:4px;flex-wrap:wrap}
+  nav.main a,nav.main .dd>button{padding:12px 14px;text-decoration:none;font-weight:600;border:none;background:none;color:var(--ink);border-bottom:3px solid transparent}
+  nav.main a:hover,nav.main .dd>button:hover,nav.main a.active{color:var(--brand);border-color:var(--brand)}
+  .dd{position:relative}
+  .dd .menu{display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:10px;min-width:220px;z-index:30}
+  .dd:hover .menu,.dd.open .menu{display:block}
+  .dd .menu a{display:block;padding:7px 10px;border:none;font-weight:500;border-radius:6px}
+  .dd .menu a:hover{background:#f3f4f8}
+  /* sections */
+  .view{display:none;padding:24px 0}.view.active{display:block}
+  h2.sec{font-size:22px;margin:30px 0 14px;display:flex;align-items:center;justify-content:space-between}
+  h2.sec small{font-size:13px;font-weight:500}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .banner{border-radius:14px;padding:30px;min-height:190px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .banner h3{margin:0;font-size:24px}
+  .banner a{align-self:flex-start;margin-top:8px;background:#fff;color:var(--ink);padding:7px 16px;border-radius:99px;text-decoration:none;font-weight:700}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;text-decoration:none}
+  .cat:hover{border-color:var(--brand);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+  .cat .e{font-size:34px}
+  .cat small{color:var(--mut);display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:16px}
+  .prod{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .prod:hover{box-shadow:0 8px 22px rgba(0,0,0,.09)}
+  .pimg{height:170px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;text-decoration:none}
+  .badge{position:absolute;top:10px;left:10px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+  .wish{position:absolute;top:8px;right:8px;background:#fff;border:1px solid var(--line);border-radius:99px;width:32px;height:32px}
+  .wish.on{color:var(--brand)}
+  .pbody{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .pcat{font-size:11.5px;color:var(--brand);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+  .pname{font-weight:600;text-decoration:none}
+  .pname:hover{color:var(--brand)}
+  .stars{color:var(--gold);font-size:13px}
+  .price{font-size:17px;font-weight:800}
+  .price del{color:var(--mut);font-weight:400;font-size:13px;margin-left:6px}
+  .pbtns{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+  .btn{border:1px solid #cfd4de;background:#fff;border-radius:8px;padding:8px 14px;text-decoration:none;display:inline-block}
+  .btn:hover{background:#f3f4f8}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#cf3548}
+  .btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .deal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .deal .prod{flex-direction:row}
+  .deal .pimg{width:140px;height:auto;flex-shrink:0}
+  .timer{display:flex;gap:6px;margin:6px 0}
+  .timer div{background:var(--dark);color:#fff;border-radius:6px;padding:3px 8px;text-align:center;min-width:46px}
+  .timer b{display:block;font-size:15px}.timer small{font-size:10px;opacity:.7}
+  .bar{height:6px;background:#ececf2;border-radius:9px;overflow:hidden;margin:4px 0}
+  .bar i{display:block;height:100%;background:var(--brand)}
+  .promo{background:linear-gradient(120deg,#ff8a5b,#e8465a);color:#fff;border-radius:14px;padding:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:30px}
+  .svc div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .blogs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .blog{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .blog .bi{height:120px;display:flex;align-items:center;justify-content:center;font-size:48px;background:#eef1f8}
+  .blog .bb{padding:14px}
+  .tagx{display:inline-block;background:#eef1f8;border-radius:5px;padding:1px 8px;font-size:11.5px;color:#45507a}
+  /* panels */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+  .two{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  @media(max-width:850px){.two{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+  input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid #cfd4de;border-radius:7px;font:inherit;background:#fff}
+  textarea{min-height:80px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row>.g{flex:1;min-width:140px}
+  .qty{display:inline-flex;align-items:center;border:1px solid #cfd4de;border-radius:8px}
+  .qty button{border:none;background:none;width:30px;height:30px;font-size:16px}
+  .qty span{min-width:26px;text-align:center}
+  .sum div{display:flex;justify-content:space-between;padding:5px 0}
+  .sum .t{font-weight:800;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+  .pd{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}
+  @media(max-width:800px){.pd{grid-template-columns:1fr}}
+  .pd .big{height:340px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:140px}
+  .crumbs{color:var(--mut);margin-bottom:12px}
+  .crumbs a{text-decoration:none}
+  .zone{border:2px dashed #b9c1d1;border-radius:10px;padding:22px;text-align:center;color:var(--mut)}
+  .zone.drag{background:#eef1ff;border-color:#5b6cff}
+  footer{background:var(--dark);color:#cbd2e4;margin-top:40px;padding:36px 0 20px}
+  footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px}
+  footer h4{color:#fff;margin:0 0 10px}
+  footer a{display:block;color:#aab3cc;text-decoration:none;padding:2px 0}
+  footer a:hover{color:#fff}
+  .pay{margin-top:20px;border-top:1px solid #2a3350;padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  /* modal */
+  dialog{border:none;border-radius:14px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35);width:min(900px,94vw);max-height:90vh}
+  dialog::backdrop{background:rgba(10,14,28,.55)}
+  dialog.small{width:min(480px,94vw)}
+  .dlg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .dlg-h h3{margin:0}
+  .scroll{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .scroll table input{padding:5px 7px}
+  .scroll thead th{position:sticky;top:0;background:#f6f7fa}
+  .toast{position:fixed;top:16px;right:16px;background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .hint{color:var(--mut);font-size:12.5px}
+  code{background:#eef0f6;padding:1px 5px;border-radius:4px;font-size:12px}
+  /* auth, profile, orders, iframes */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{border:1px solid #cfd4de;background:#fff;border-radius:99px;padding:6px 14px}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip small{opacity:.85;font-size:11px}
+  .or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:12px 0;font-size:12px}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
+  .pgrid .full{grid-column:1/-1}
+  @media(max-width:560px){.pgrid{grid-template-columns:1fr}}
+  .vbadge{color:var(--ok);font-size:11px;font-weight:700;margin-left:6px}
+  .ord{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+  .ord summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 14px}
+  .ord summary::-webkit-details-marker{display:none}
+  .ord .oi{padding:0 14px 12px}
+  .st-pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:700;background:#eef1f8;color:#45507a}
+  .st-pill.cod{background:#fff3dc;color:#9a6200}
+  .st-pill.paid{background:#e4f6ee;color:#14855e}
+  .st-pill.transit{background:#e3efff;color:#1b5fc1}
+  .st-pill.bad{background:#fde8e8;color:#b3261e}
+  .st-pill.warn{background:#fff3dc;color:#9a6200}
+  .tl{list-style:none;margin:10px 0 4px;padding:0;border-left:2px solid #dfe4f1}
+  .tl li{position:relative;padding:0 0 10px 16px;font-size:13px}
+  .tl li::before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:#9aa6c6;border:2px solid #fff}
+  .tl li.last::before{background:#14855e}
+  .tl li.bad::before{background:#b3261e}
+  .tl .when{color:#6b7494;font-size:12px;margin-left:6px}
+  .frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+  .frames iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .frames.tall iframe{height:420px}
+  #hdr-login{font:inherit;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .authbanner{background:#eef2ff;border:1px solid #c5d0ff;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  #loginMsg{min-height:18px;margin:0 0 8px}
+  #loginMsg.err{color:#c0262d}
+  #loginMsg.okm{color:var(--ok)}
+  /* search suggestions + component highlight */
+  .searchWrap{flex:1;max-width:520px;position:relative}
+  #searchSuggest{display:none;position:absolute;top:100%;left:0;right:0;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.16);z-index:60;max-height:70vh;overflow:auto;padding:6px}
+  #searchSuggest.open{display:block}
+  .sg-h{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;padding:8px 10px 4px}
+  .sg-i{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;cursor:pointer}
+  .sg-i:hover,.sg-i.on{background:#f1f3f9}
+  .sg-m{color:var(--mut);font-size:12px}
+  .comp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px}
+  @keyframes flashp{0%,100%{box-shadow:0 0 0 0 rgba(255,180,0,0)}50%{box-shadow:0 0 0 8px rgba(255,180,0,.45)}}
+  .flash{outline:3px solid #ffb400!important;outline-offset:3px;animation:flashp 1s ease-in-out 3}
+  /* log */
+  #logDrawer{position:fixed;left:0;right:0;bottom:0;background:#0f1420;color:#d6e2ff;z-index:90;border-top:3px solid var(--brand);height:260px;display:flex;flex-direction:column}
+  #logDrawer.min{height:38px}
+  #logDrawer .lb{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#161d2e}
+  #logDrawer .lb b{flex:1}
+  #logDrawer .lb button{background:#232c44;color:#fff;border:1px solid #34406b;padding:3px 9px;font-size:12px;border-radius:5px}
+  #logBody{overflow:auto;padding:6px 14px;font:12px/1.55 ui-monospace,Menlo,monospace;flex:1}
+  #logBody div{border-bottom:1px solid #1d2640;padding:2px 0;white-space:pre-wrap;word-break:break-all}
+  .t-track{color:#7ee0a8}.t-click{color:#9fb4ff}.t-route{color:#ffd37a}.t-api{color:#e0a3ff}.t-error{color:#ff8b8b}.t-net{color:#7fe0e0}.t-info{color:#c3cbe0}
+</style>
+</head>
+<body>
+
+<!-- ============ DEMO / PENDO CONTROL BAR ============ -->
+<div id="demoBar">
+  <div class="wrap">
+    <span class="warn" id="demo-label">DEMO SITE</span>
+    <button id="btnSetup">⚙ Pendo Setup</button>
+    <button id="btnChangeVisitor">Change Visitor Id</button>
+    <button id="btnChangeAccount">Change Account ID</button>
+    <button id="btnUpdateMeta">Update Visitor Metadata</button>
+    <button id="btnEditCatalog" style="background:#e8465a;border-color:#e8465a">✏ Edit products &amp; prices (₹)</button>
+    <span class="sp"></span>
+    <span class="st" id="stAgent">Agent: not loaded</span>
+    <span class="st" id="stVisitor">Visitor: –</span>
+    <span class="st" id="stAccount">Account: –</span>
+    <span class="st" id="stNet">Pendo calls: 0</span>
+    <select id="selLang" aria-label="Language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="en-US">English (US)</option></select>
+    <select id="selCur" aria-label="Currency" disabled><option>INR ₹</option></select>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="top" id="siteHeader">
+  <div class="wrap">
+    <a class="logo" href="#/home" id="logo">Bazaar<span>Demo</span></a>
+    <div class="searchWrap">
+      <form class="search" id="searchForm" role="search">
+        <input type="text" id="searchInput" placeholder="Search products, pages &amp; components…" autocomplete="off">
+        <button type="submit" id="searchBtn">Search</button>
+      </form>
+      <div id="searchSuggest" role="listbox"></div>
+    </div>
+    <div class="icons">
+      <button class="ibtn" type="button" id="hdr-login" title="Log in or sign up">Login</button>
+      <a class="ibtn" href="#/account" id="hdr-account" title="Account">👤</a>
+      <a class="ibtn" href="#/wishlist" id="hdr-wishlist" title="Wishlist">♡<span class="n" id="wishCount">0</span></a>
+      <a class="ibtn" href="#/cart" id="hdr-cart" title="Cart">🛒<span class="n" id="cartCount">0</span></a>
+    </div>
+  </div>
+</header>
+<nav class="main" id="mainNav">
+  <div class="wrap" id="navWrap">
+    <a href="#/home" data-nav="home" id="nav-home">Home</a>
+    <div class="dd" id="ddCats">
+      <button id="nav-categories">Categories ▾</button>
+      <div class="menu" id="catMenu"></div>
+    </div>
+    <a href="#/category/Clothes" id="nav-mens">Men's</a>
+    <a href="#/category/Clothes" id="nav-womens">Women's</a>
+    <a href="#/category/Jewelry" id="nav-jewelry">Jewelry</a>
+    <a href="#/category/Perfume" id="nav-perfume">Perfume</a>
+    <a href="#/blog" data-nav="blog" id="nav-blog">Blog</a>
+    <a href="#/forms" data-nav="forms" id="nav-forms">Forms</a>
+    <a href="#/components" data-nav="components" id="nav-components">Components</a>
+    <a href="#/nested/level-1" id="nav-nested">Nested pages</a>
+    <a href="#/iframes" data-nav="iframes" id="nav-iframes">Iframes</a>
+    <a href="#/orders" data-nav="orders" id="nav-orders">My orders</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ HOME ============ -->
+<section class="view" data-view="home" id="view-home">
+  <div class="hero">
+    <div class="banner" style="background:linear-gradient(120deg,#ff7e5f,#e8465a)" id="banner-1"><small>Trending item</small><h3>Women's latest fashion sale</h3><span>starting at ₹ 1,499</span><a href="#/category/Clothes" id="banner-1-cta">Shop now</a></div>
+    <div class="banner" style="background:linear-gradient(120deg,#36d1dc,#5b86e5)" id="banner-2"><small>Trending accessories</small><h3>Modern sunglasses</h3><span>starting at ₹ 999</span><a href="#/category/Glasses" id="banner-2-cta">Shop now</a></div>
+    <div class="banner" style="background:linear-gradient(120deg,#8e54e9,#4776e6)" id="banner-3"><small>Sale offer</small><h3>New fashion summer sale</h3><span>starting at ₹ 2,499</span><a href="#/category/Footwear" id="banner-3-cta">Shop now</a></div>
+  </div>
+
+  <h2 class="sec">Shop by category</h2>
+  <div class="cats" id="catTiles"></div>
+
+  <h2 class="sec">Best sellers</h2><div class="grid" id="sec-best"></div>
+  <h2 class="sec">New arrivals</h2><div class="grid" id="sec-new"></div>
+  <h2 class="sec">Trending</h2><div class="grid" id="sec-trending"></div>
+  <h2 class="sec">Top rated</h2><div class="grid" id="sec-top"></div>
+
+  <h2 class="sec">Deal of the day</h2>
+  <div class="deal" id="sec-deal"></div>
+
+  <div class="promo" id="promoBanner">
+    <div><h2 style="margin:0">25% Discount</h2><div>Summer collection – use code <b>PENDO10</b> for an extra 10% off at checkout</div></div>
+    <a class="btn dark" href="#/category/Clothes" id="promo-cta">Shop now</a>
+  </div>
+
+  <div class="svc" id="svcStrip">
+    <div><b>🚚 Free delivery</b><br><span class="hint">On orders above ₹ 999</span></div>
+    <div><b>↩ Easy returns</b><br><span class="hint">7-day return policy</span></div>
+    <div><b>💬 Support</b><br><span class="hint">Mon–Sat, 9am–7pm IST</span></div>
+    <div><b>🔒 Secure payments</b><br><span class="hint">UPI, cards and COD (demo)</span></div>
+  </div>
+
+  <h2 class="sec">Latest from the blog <a href="#/blog" id="home-blog-all"><small>View all →</small></a></h2>
+  <div class="blogs" id="homeBlogs"></div>
+
+  <h2 class="sec">Newsletter</h2>
+  <div class="panel row" id="newsletter">
+    <div class="g"><b>Get 10% off your first order</b><div class="hint">Fires a <code>newsletter_signup</code> track event.</div></div>
+    <input class="g" type="email" id="nlEmail" placeholder="you@example.com">
+    <button class="btn primary" id="nlBtn">Subscribe</button>
+  </div>
+</section>
+
+<!-- ============ CATEGORY / SEARCH ============ -->
+<section class="view" data-view="category" id="view-category">
+  <div class="crumbs"><a href="#/home" id="cr-home">Home</a> / <span id="crName">Category</span></div>
+  <div class="row" style="margin-bottom:14px">
+    <h2 id="catTitle" style="margin:0" class="g">Category</h2>
+    <label style="margin:0">Sort by</label>
+    <select id="sortSel" style="width:auto"><option value="">Featured</option><option value="pa">Price: low to high</option><option value="pd">Price: high to low</option><option value="r">Rating</option></select>
+    <label style="margin:0"><input type="checkbox" id="onlySale"> On sale only</label>
+  </div>
+  <div id="compResultsWrap" style="display:none;margin-bottom:22px">
+    <h3 id="compHeading">Pages &amp; components <span id="compCount" class="tagx">0</span></h3>
+    <div id="compResults"></div>
+  </div>
+  <h3 id="prodHeading" style="display:none">Products <span id="prodCount" class="tagx">0</span></h3>
+  <div class="grid" id="catGrid"></div>
+  <p class="hint" id="catEmpty" style="display:none">No matching products, pages or components found.</p>
+</section>
+
+<!-- ============ PRODUCT DETAIL ============ -->
+<section class="view" data-view="product" id="view-product"></section>
+
+<!-- ============ WISHLIST ============ -->
+<section class="view" data-view="wishlist" id="view-wishlist">
+  <h2 style="margin-top:0">My wishlist</h2>
+  <div class="grid" id="wishGrid"></div>
+  <p class="hint" id="wishEmpty">Your wishlist is empty.</p>
+</section>
+
+<!-- ============ CART ============ -->
+<section class="view" data-view="cart" id="view-cart">
+  <h2 style="margin-top:0">Shopping cart</h2>
+  <div class="two">
+    <div class="panel"><div id="cartBody"></div></div>
+    <div class="panel sum" id="cartSummary"></div>
+  </div>
+</section>
+
+<!-- ============ CHECKOUT ============ -->
+<section class="view" data-view="checkout" id="view-checkout">
+  <h2 style="margin-top:0">Checkout</h2>
+  <div class="two">
+    <form class="panel" id="checkoutForm" novalidate>
+      <h3 style="margin-top:0">Delivery details</h3>
+      <div class="row">
+        <div class="g"><label for="co-name">Full name</label><input type="text" id="co-name" required></div>
+        <div class="g"><label for="co-phone">Mobile number</label><input type="tel" id="co-phone" placeholder="98xxxxxx10"></div>
+      </div>
+      <label for="co-email">Email</label><input type="email" id="co-email" required>
+      <label for="co-addr">Address</label><textarea id="co-addr"></textarea>
+      <div class="row">
+        <div class="g"><label for="co-city">City</label><input type="text" id="co-city"></div>
+        <div class="g"><label for="co-state">State</label>
+          <select id="co-state"><option value="">Select state</option><option>Maharashtra</option><option>Karnataka</option><option>Delhi</option><option>Tamil Nadu</option><option>Telangana</option><option>Gujarat</option><option>West Bengal</option><option>Uttar Pradesh</option></select></div>
+        <div class="g"><label for="co-pin">PIN code</label><input type="text" id="co-pin" maxlength="6"></div>
+      </div>
+      <label for="co-date">Preferred delivery date</label><input type="date" id="co-date">
+      <h3>Payment method</h3>
+      <div class="row">
+        <label style="margin:0"><input type="radio" name="pay" value="COD" checked id="pay-cod"> <b>Cash on delivery</b></label>
+        <label style="margin:0"><input type="radio" name="pay" value="UPI" id="pay-upi"> UPI (demo)</label>
+        <label style="margin:0"><input type="radio" name="pay" value="Card" id="pay-card"> Card (demo)</label>
+        <label style="margin:0"><input type="radio" name="pay" value="NetBanking" id="pay-nb"> Net banking (demo)</label>
+      </div>
+      <p class="hint" id="payHint">Cash on delivery: nothing to pay now, you pay when the order arrives. The online options are demo only and never charge anything. Never enter real card or bank details on this test site.</p>
+      <h3>Upload (optional)</h3>
+      <input type="file" id="co-file" multiple>
+      <div class="zone" id="dropZone" style="margin-top:8px">…or drag &amp; drop a file here (e.g. gift note / ID)</div>
+      <p class="hint" id="fileInfo">No file selected. Files stay in your browser.</p>
+      <label style="margin-top:14px"><input type="checkbox" id="co-gift"> This is a gift</label>
+      <label><input type="checkbox" id="co-terms"> I agree to the terms &amp; conditions</label>
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="btn primary" id="btnPlaceOrder">Place order</button>
+        <a class="btn" href="#/cart" id="btnBackCart">Back to cart</a>
+      </div>
+      <p class="hint" id="coErr" style="color:#c0262d"></p>
+    </form>
+    <div class="panel sum" id="checkoutSummary"></div>
+  </div>
+</section>
+
+<!-- ============ ORDERS ============ -->
+<section class="view" data-view="orders" id="view-orders">
+  <h2 style="margin-top:0">My orders</h2>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn sm" id="ord-csv-2">Download CSV</button>
+    <button class="btn sm" id="ord-json-2">Download JSON</button>
+    <button class="btn sm" id="ord-refresh-2">Refresh status</button>
+    <span class="hint">One CSV row per item, ready for analysis. Statuses update by themselves every 20 seconds.</span>
+  </div>
+  <div class="panel"><div id="ordersBody"></div></div>
+</section>
+
+<!-- ============ ACCOUNT ============ -->
+<section class="view" data-view="account" id="view-account">
+  <h2 style="margin-top:0">My account</h2>
+  <div class="authbanner" id="acctGuestBox">
+    <b>You are not logged in.</b> Log in with an OTP to save your profile and orders, or continue as a guest.
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="acct-login">Log in / Sign up</button></div>
+  </div>
+  <div id="acctMain">
+    <div class="two">
+      <div class="panel">
+        <h3 style="margin-top:0">Profile <span class="tagx" id="acctKind"></span></h3>
+        <p class="hint">Saved in the PizzaCRM database. These details also feed the Pendo visitor and account metadata.</p>
+        <div id="acctProfileForm"></div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="ap-save">Save profile</button><button class="btn" id="acct-logout">Log out</button></div>
+        <p class="hint" id="ap-msg"></p>
+      </div>
+      <div>
+        <div class="panel">
+          <h3 style="margin-top:0">Metadata sent to Pendo</h3>
+          <pre id="acctMeta" style="background:#0f1420;color:#d6e2ff;padding:12px;border-radius:8px;overflow:auto;max-height:300px"></pre>
+          <div class="row"><button class="btn" id="acct-update">Edit metadata manually</button></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h3 style="margin-top:0">Settings</h3>
+          <label><input type="checkbox" id="set-email" checked> Email notifications</label>
+          <label><input type="checkbox" id="set-sms"> SMS offers</label>
+          <label><input type="checkbox" id="set-dark"> Prefer dark mode</label>
+          <button class="btn mt" style="margin-top:12px" id="set-save">Save settings</button>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin:24px 0 10px">My orders</h3>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn sm" id="ord-csv">Download CSV</button>
+      <button class="btn sm" id="ord-json">Download JSON</button>
+      <button class="btn sm" id="ord-refresh">Refresh</button>
+    </div>
+    <div class="panel"><div id="acctOrders"></div></div>
+  </div>
+</section>
+
+<!-- ============ IFRAMES ============ -->
+<section class="view" data-view="iframes" id="view-iframes">
+  <h2 style="margin-top:0">Iframes</h2>
+  <p class="hint">Four embedded frames for testing Pendo with iframes: same-origin with and without the snippet inside the frame, and two cross-origin pages. Frames A and B report their clicks to the page through <code>postMessage</code>, which fires an <code>iframe_interaction</code> track event.</p>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn" id="if-reload">Reload frames</button>
+    <button class="btn" id="if-ping">postMessage to frame A</button>
+    <button class="btn" id="if-resize">Toggle frame height</button>
+    <span class="hint" id="if-status"></span>
+  </div>
+  <div class="frames" id="framesWrap">
+    <div class="panel" id="frameBoxA"><h3 style="margin-top:0">A · Same-origin, Pendo snippet inside the frame</h3><iframe id="frameA" title="Frame A: same-origin with Pendo snippet"></iframe></div>
+    <div class="panel" id="frameBoxB"><h3 style="margin-top:0">B · Same-origin, no snippet inside</h3><iframe id="frameB" title="Frame B: same-origin without Pendo snippet"></iframe></div>
+    <div class="panel" id="frameBoxC"><h3 style="margin-top:0">C · Cross-origin page (example.com)</h3><iframe id="frameC" title="Frame C: cross-origin page"></iframe></div>
+    <div class="panel" id="frameBoxD"><h3 style="margin-top:0">D · Cross-origin map embed</h3><iframe id="frameD" title="Frame D: map embed"></iframe></div>
+  </div>
+</section>
+
+<!-- ============ BLOG ============ -->
+<section class="view" data-view="blog" id="view-blog">
+  <h2 style="margin-top:0">Blog</h2>
+  <div class="blogs" id="blogList"></div>
+</section>
+
+<!-- ============ FORMS ============ -->
+<section class="view" data-view="forms" id="view-forms">
+  <h2 style="margin-top:0">Forms playground</h2>
+  <div class="two">
+    <form class="panel" id="contactForm">
+      <h3 style="margin-top:0">Contact us</h3>
+      <label for="cf-name">Name</label><input type="text" id="cf-name">
+      <label for="cf-email">Email</label><input type="email" id="cf-email">
+      <label for="cf-topic">Topic</label>
+      <select id="cf-topic"><option>Order issue</option><option>Returns</option><option>Feedback</option><option>Other</option></select>
+      <label>Preferred contact</label>
+      <div class="row"><label style="margin:0"><input type="radio" name="cf-c" checked> Email</label><label style="margin:0"><input type="radio" name="cf-c"> Phone</label></div>
+      <label for="cf-msg">Message</label><textarea id="cf-msg"></textarea>
+      <label for="cf-rate">Satisfaction</label><input type="range" id="cf-rate" min="1" max="5" value="4">
+      <label><input type="checkbox" id="cf-cb"> Send me a copy</label>
+      <label for="cf-file">Attachment</label><input type="file" id="cf-file">
+      <button type="submit" class="btn primary" style="margin-top:12px" id="cf-submit">Send message</button>
+    </form>
+    <div class="panel">
+      <h3 style="margin-top:0">Multi-step form</h3>
+      <div id="stepper">
+        <div data-step="1"><label for="ms-country">Select your country</label>
+          <select id="ms-country"><option>India</option><option>Nepal</option><option>Sri Lanka</option><option>Bangladesh</option></select>
+          <button class="btn primary" style="margin-top:12px" id="ms-next">Next</button></div>
+        <div data-step="2" style="display:none"><label for="ms-co">Company name</label><input type="text" id="ms-co">
+          <div class="row" style="margin-top:12px"><button class="btn" id="ms-back">Back</button><button class="btn primary" id="ms-done">Done</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<section class="view" data-view="components" id="view-components">
+  <h2 style="margin-top:0">UI components for tagging</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="panel"><h3 style="margin-top:0">Buttons</h3>
+      <div class="row"><button class="btn primary" id="cmp-primary">Primary</button><button class="btn" id="cmp-secondary">Secondary</button><button class="btn" id="cmp-icon" aria-label="Settings">⚙️</button><button class="btn" disabled id="cmp-disabled">Disabled</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn repeat">Same class 1</button><button class="btn repeat">Same class 2</button><button class="btn repeat">Same class 3</button></div></div>
+    <div class="panel"><h3 style="margin-top:0">Tabs &amp; accordion</h3>
+      <div class="row" id="cmpTabs"><button class="btn sm" data-t="1">Overview</button><button class="btn sm" data-t="2">Details</button><button class="btn sm" data-t="3">Reviews</button></div>
+      <p id="cmpTabBody" class="hint">Overview content.</p>
+      <details id="acc1"><summary>Shipping info</summary>Ships within 3–5 business days.</details>
+      <details id="acc2"><summary>Return policy</summary>7-day easy returns.</details></div>
+    <div class="panel"><h3 style="margin-top:0">Modal &amp; tooltip target</h3>
+      <button class="btn primary" id="cmp-modal">Open modal</button>
+      <span class="tagx" id="cmp-tooltip-target" title="Hover me" style="margin-left:10px">Tooltip target</span>
+      <div class="hint" style="margin-top:10px">Show / hide:</div>
+      <button class="btn sm" id="cmp-toggle">Toggle element</button>
+      <div class="panel" id="cmp-toggle-el" style="margin-top:8px">I can be hidden.</div></div>
+    <div class="panel"><h3 style="margin-top:0">Dynamic elements</h3>
+      <div class="row"><button class="btn" id="cmp-delay">Add button after 3s</button><button class="btn" id="cmp-rand">Add random-class button</button><button class="btn" id="cmp-rotid">Id changes each click</button></div>
+      <div id="dynArea" style="margin-top:10px" class="row"></div></div>
+    <div class="panel"><h3 style="margin-top:0">Frustration signals</h3>
+      <div class="zone" id="rageZone">Rage click here</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="cmp-dead">Dead click button</button><button class="btn" id="cmp-jserr">Throw JS error</button><button class="btn" id="cmp-404">Fetch 404</button></div></div>
+    <div class="panel"><h3 style="margin-top:0">Guide targets</h3>
+      <div class="row"><button class="btn primary" id="g-new-feature">✨ New feature</button><span class="tagx" id="g-badge">Badge target</span></div>
+      <div class="panel" id="g-banner-slot" style="margin-top:10px">Banner slot (insert guide here)</div>
+      <div class="row" style="margin-top:10px"><input type="text" id="guideName" placeholder="guide name" class="g"><button class="btn sm" id="btnGuideName">showGuideByName</button></div>
+      <div class="row" style="margin-top:6px"><input type="text" id="guideId" placeholder="guide id" class="g"><button class="btn sm" id="btnGuideId">showGuideById</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="btnListGuides">List my guides</button><button class="btn sm" id="btnClearPendo">Clear Pendo storage</button></div></div>
+  </div>
+</section>
+
+<!-- ============ NESTED PAGES ============ -->
+<section class="view" data-view="nested" id="view-nested">
+  <div class="crumbs"><a href="#/home">Home</a> / Nested pages / <span id="nestName">level-1</span></div>
+  <h2 style="margin-top:0" id="nestTitle">Nested page</h2>
+  <p class="hint">Use these to test multi-page rules and path-based page tagging.</p>
+  <div class="row">
+    <a class="btn" href="#/nested/level-1" id="nest-1">Level 1</a>
+    <a class="btn" href="#/nested/level-2" id="nest-2">Level 2</a>
+    <a class="btn" href="#/nested/level-3" id="nest-3">Level 3</a>
+    <a class="btn" href="#/nested/shadow-realm" id="nest-shadow">Shadow Realm</a>
+  </div>
+</section>
+
+<!-- ============ SUCCESS ============ -->
+<section class="view" data-view="success" id="view-success">
+  <div class="panel" style="text-align:center;padding:40px">
+    <div style="font-size:60px">🎉</div>
+    <h2 id="successTitle">Order placed!</h2>
+    <p id="successText" class="hint"></p>
+    <a class="btn primary" href="#/home" id="succ-continue">Continue shopping</a>
+    <a class="btn" href="#/orders" id="succ-orders">View orders</a>
+  </div>
+</section>
+
+</main>
+
+<footer id="siteFooter">
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Popular categories</h4><a href="#/category/Clothes">Clothes</a><a href="#/category/Footwear">Footwear</a><a href="#/category/Jewelry">Jewelry</a><a href="#/category/Perfume">Perfume</a></div>
+      <div><h4>Our company</h4><a href="#/nested/level-1">About us</a><a href="#/blog">Blog</a><a href="#/forms">Contact</a></div>
+      <div><h4>Services</h4><a href="#/orders">My orders</a><a href="#/wishlist">Wishlist</a><a href="#/account">Account</a></div>
+      <div><h4>Contact</h4><span>Pune, Maharashtra, India</span><br><span>+91 98765 43210</span><br><span>support@bazaardemo.test</span></div>
+    </div>
+    <div class="pay"><span>Payments: UPI · Cards · Net banking · COD (demo)</span><span>© 2026 Bazaar Demo. Test site for Pendo.</span></div>
+  </div>
+</footer>
+
+<!-- ============ DIALOGS ============ -->
+<dialog id="dlgSetup" class="small">
+  <div class="dlg-h"><h3>Pendo setup</h3><button class="btn sm" data-close="dlgSetup">✕</button></div>
+  <label for="cfgRegion">Data region</label>
+  <select id="cfgRegion"><option value="cdn.pendo.io">US (cdn.pendo.io)</option><option value="cdn.eu.pendo.io">EU (cdn.eu.pendo.io)</option><option value="cdn.us1.pendo.io">US1 (cdn.us1.pendo.io)</option><option value="cdn.jpn.pendo.io">Japan (cdn.jpn.pendo.io)</option><option value="custom">Custom host…</option></select>
+  <div id="customWrap" style="display:none"><label for="cfgHost">Custom CDN host</label><input type="text" id="cfgHost"></div>
+  <label for="cfgKey">Pendo API key</label><input type="text" id="cfgKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+  <p class="hint">Saved in this browser only. Serve this page from <code>localhost</code> or your own allowed domain.</p>
+  <hr>
+  <h4 style="margin:6px 0 0">Backend &amp; OTP login</h4>
+  <label for="cfgBackend">Backend URL (your Cloudflare Worker)</label>
+  <input type="text" id="cfgBackend" placeholder="https://pizzacrm-api.your-name.workers.dev" autocomplete="off">
+  <label for="cfgWidgetId">MSG91 widgetId</label><input type="text" id="cfgWidgetId" autocomplete="off">
+  <label for="cfgTokenAuth">MSG91 tokenAuth</label><input type="text" id="cfgTokenAuth" autocomplete="off">
+  <label><input type="checkbox" id="cfgCustomCh" checked> Widget uses custom channel configuration (resend codes 11 / 4 / 12 / 3)</label>
+  <div class="row" style="margin:10px 0"><button class="btn primary" id="btnSaveBackend">Save backend settings</button><button class="btn" id="btnTestBackend">Test backend</button></div>
+  <p class="hint" id="backendStatus"></p>
+  <hr>
+  <div class="row"><button class="btn primary" id="btnLoadPendo">Save &amp; load Pendo</button><button class="btn" id="btnForgetPendo">Forget key</button><button class="btn" id="btnDiag">Diagnostics</button></div>
+  <pre id="diagOut" style="background:#0f1420;color:#d6e2ff;padding:10px;border-radius:8px;max-height:200px;overflow:auto;font-size:12px;display:none"></pre>
+</dialog>
+
+<dialog id="dlgVisitor" class="small">
+  <div class="dlg-h"><h3>Change visitor ID</h3><button class="btn sm" data-close="dlgVisitor">✕</button></div>
+  <label for="newVisitor">Visitor ID</label>
+  <input type="text" id="newVisitor">
+  <label><input type="checkbox" id="newAnon"> Anonymous (no ID)</label>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="applyVisitor">Apply (pendo.identify)</button><button class="btn" id="randVisitor">Random</button></div>
+</dialog>
+
+<dialog id="dlgAccount" class="small">
+  <div class="dlg-h"><h3>Change account ID</h3><button class="btn sm" data-close="dlgAccount">✕</button></div>
+  <label for="newAccount">Account ID</label><input type="text" id="newAccount">
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="applyAccount">Apply (pendo.identify)</button><button class="btn" id="randAccount">Random</button></div>
+</dialog>
+
+<dialog id="dlgMeta" class="small">
+  <div class="dlg-h"><h3>Update visitor / account metadata</h3><button class="btn sm" data-close="dlgMeta">✕</button></div>
+  <div class="row">
+    <div class="g"><label for="mEmail">email</label><input type="email" id="mEmail"></div>
+    <div class="g"><label for="mName">full_name</label><input type="text" id="mName"></div>
+  </div>
+  <div class="row">
+    <div class="g"><label for="mRole">role</label><select id="mRole"><option>shopper</option><option>vip</option><option>admin</option><option>seller</option></select></div>
+    <div class="g"><label for="mCity">city</label><input type="text" id="mCity"></div>
+  </div>
+  <label><input type="checkbox" id="mBeta"> beta_user</label>
+  <hr>
+  <div class="row">
+    <div class="g"><label for="mAcctName">account name</label><input type="text" id="mAcctName"></div>
+    <div class="g"><label for="mPlan">plan</label><select id="mPlan"><option>free</option><option>silver</option><option>gold</option><option>platinum</option></select></div>
+  </div>
+  <div class="row">
+    <div class="g"><label for="mIndustry">industry</label><select id="mIndustry"><option>retail</option><option>fashion</option><option>electronics</option><option>services</option></select></div>
+    <div class="g"><label for="mLtv">lifetime_value_inr</label><input type="number" id="mLtv" min="0"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="applyMeta">Apply (pendo.updateOptions)</button></div>
+</dialog>
+
+<dialog id="dlgLogin" class="small">
+  <div class="dlg-h"><h3 id="loginTitle">Log in or sign up</h3><button class="btn sm" id="login-close" data-close="dlgLogin" aria-label="Close">✕</button></div>
+  <p id="loginMsg" class="hint"></p>
+
+  <div id="lg-step1">
+    <label>Get my code by</label>
+    <div class="chips" id="chanChips">
+      <button type="button" class="chip on" data-ch="sms" id="ch-sms">SMS <small>(recommended)</small></button>
+      <button type="button" class="chip" data-ch="email" id="ch-email">Email</button>
+    </div>
+    <div id="lg-mobile">
+      <label for="lg-phone">Mobile number</label>
+      <div class="row" style="flex-wrap:nowrap">
+        <select id="lg-cc" style="width:112px" aria-label="Country code">
+          <option value="91">🇮🇳 +91</option><option value="1">🇺🇸 +1</option><option value="44">🇬🇧 +44</option><option value="971">🇦🇪 +971</option>
+          <option value="65">🇸🇬 +65</option><option value="61">🇦🇺 +61</option><option value="49">🇩🇪 +49</option><option value="33">🇫🇷 +33</option>
+          <option value="977">🇳🇵 +977</option><option value="94">🇱🇰 +94</option><option value="880">🇧🇩 +880</option>
+        </select>
+        <input type="tel" id="lg-phone" class="g" placeholder="98765 43210" inputmode="numeric" autocomplete="tel-national">
+      </div>
+    </div>
+    <div id="lg-emailwrap" style="display:none">
+      <label for="lg-email">Email address</label>
+      <input type="email" id="lg-email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <button class="btn primary" id="lg-send" style="width:100%;margin-top:14px">Send OTP</button>
+    <p class="hint" style="margin:8px 0 0">Prefer a call or WhatsApp? Tap <b>Send OTP</b>, then choose <b>Voice call</b> or <b>WhatsApp</b> on the next screen.</p>
+    <div class="or">or</div>
+    <button class="btn" id="lg-guest" style="width:100%">Continue as guest</button>
+  </div>
+
+  <div id="lg-step2" style="display:none">
+    <p style="margin-top:0">Enter the code we sent to <b id="lg-dest"></b> by <b id="lg-via"></b>.</p>
+    <input type="text" id="lg-otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="Enter OTP" style="font-size:20px;letter-spacing:6px;text-align:center">
+    <button class="btn primary" id="lg-verify" style="width:100%;margin-top:12px">Verify &amp; continue</button>
+    <p class="hint" id="lg-timer" style="margin:10px 0 4px"></p>
+    <div class="hint" style="margin-bottom:4px">Didn’t get it? Send the code again by:</div>
+    <div class="row" id="lg-resend"></div>
+    <button class="btn sm" id="lg-change" style="margin-top:12px">← Change number / email</button>
+  </div>
+</dialog>
+
+<dialog id="dlgProfile">
+  <div class="dlg-h"><h3>Tell us about you</h3><button class="btn sm" id="pf-close" data-close="dlgProfile" aria-label="Close">✕</button></div>
+  <p class="hint">You’re in. Add a few details so we can personalise your experience and pre-fill checkout. Everything except your name is optional. These details are saved to your profile and shared with Pendo as visitor metadata.</p>
+  <div id="pf-form"></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="pf-save">Save &amp; continue</button><button class="btn" id="pf-skip">Skip for now</button></div>
+  <p class="hint" id="pf-msg" style="color:#c0262d;min-height:18px"></p>
+</dialog>
+
+<dialog id="dlgCatalog">
+  <div class="dlg-h"><h3>Edit products &amp; prices (INR)</h3><button class="btn sm" data-close="dlgCatalog">✕</button></div>
+  <p class="hint">Change any name, category, price or original price. Saved in your browser and the store updates instantly. Leave “Original ₹” blank for no strike-through.</p>
+  <div class="row" style="margin-bottom:8px">
+    <button class="btn sm primary" id="catAdd">+ Add product</button>
+    <button class="btn sm" id="catRound">Round prices to ₹ 9</button>
+    <button class="btn sm" id="catExport">Copy JSON</button>
+    <button class="btn sm" id="catImport">Import JSON</button>
+    <button class="btn sm" id="catReset">Reset to defaults</button>
+  </div>
+  <div class="scroll"><table id="catTable"><thead><tr><th>#</th><th>Product name</th><th>Category</th><th>Section</th><th>Price ₹</th><th>Original ₹</th><th>Emoji</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="catSave">Save &amp; apply</button><button class="btn" data-close="dlgCatalog">Cancel</button></div>
+</dialog>
+
+<dialog id="dlgModal" class="small">
+  <div class="dlg-h"><h3>Test modal</h3><button class="btn sm" data-close="dlgModal" id="modal-x">✕</button></div>
+  <p>Useful for tagging dialog content and testing guides over modals.</p>
+  <div class="row"><button class="btn primary" id="modal-confirm" data-close="dlgModal">Confirm</button><button class="btn" id="modal-cancel" data-close="dlgModal">Cancel</button></div>
+</dialog>
+
+<!-- ============ LOG ============ -->
+<div id="logDrawer">
+  <div class="lb"><b>Live event log: what this page sent to Pendo</b>
+    <button id="logHideClicks">Hide clicks</button><button id="logCopy">Copy</button><button id="logClear">Clear</button><button id="logToggle">Minimize</button></div>
+  <div id="logBody"></div>
+</div>
+
+<script>
+/* ===== Optional: hardcode a key here instead of using the Pendo Setup dialog ===== */
+const DEFAULT_API_KEY = '';
+
+/* ===== Backend + MSG91 OTP login ===== */
+/* URL of your deployed backend (Cloudflare Worker). You can also set it at runtime in ⚙ Setup. */
+const DEFAULT_BACKEND_URL = '';
+/* MSG91 OTP widget credentials. These two values are meant for front-end use. The MSG91 AUTH KEY is a secret and
+   lives ONLY on the backend (see backend/README). */
+const MSG91_DEFAULTS = { widgetId: '36696a6d4b4f323434373336', tokenAuth: '422143Th4jd8Oy6mWr6aa2b2afP1' };
+/* What is sent to Pendo as visitor metadata. Phone and street address are left out by default to limit PII in Pendo. */
+const PENDO_SEND_PHONE = false;
+const PENDO_SEND_STREET_ADDRESS = false;
+
+const $ = id => document.getElementById(id);
+const rnd = n => Math.random().toString(36).slice(2, 2 + n);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const money = n => INR.format(Number(n) || 0);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ===================== LOG ===================== */
+let logLines = [], hideClicks = false, netCount = 0;
+function safeJson(o){ try { return JSON.stringify(o); } catch(e){ return String(o); } }
+function log(type, msg, data){
+  const line = new Date().toLocaleTimeString() + '  [' + type + '] ' + msg + (data !== undefined ? '  ' + safeJson(data) : '');
+  logLines.push(line);
+  const d = document.createElement('div'); d.className = 't-' + type; d.dataset.type = type; d.textContent = line;
+  if (type === 'click' && hideClicks) d.style.display = 'none';
+  $('logBody').appendChild(d); $('logBody').scrollTop = 1e9;
+}
+$('logClear').onclick = () => { logLines = []; $('logBody').innerHTML = ''; };
+$('logCopy').onclick = () => navigator.clipboard.writeText(logLines.join('\n')).then(() => toast('Log copied'));
+$('logToggle').onclick = () => { $('logDrawer').classList.toggle('min'); $('logToggle').textContent = $('logDrawer').classList.contains('min') ? 'Expand' : 'Minimize'; };
+$('logHideClicks').onclick = () => { hideClicks = !hideClicks; $('logHideClicks').textContent = hideClicks ? 'Show clicks' : 'Hide clicks'; document.querySelectorAll('#logBody div[data-type=click]').forEach(d => d.style.display = hideClicks ? 'none' : ''); };
+document.addEventListener('click', e => {
+  if (e.target.closest('#logDrawer')) return;
+  const el = e.target.closest('button,a,input,select,textarea,summary,[id]') || e.target;
+  log('click', el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : ''), { text: (el.innerText || el.value || '').trim().slice(0, 40) });
+}, true);
+window.addEventListener('error', e => log('error', 'window.onerror: ' + e.message));
+window.addEventListener('unhandledrejection', e => log('error', 'unhandledrejection: ' + (e.reason && e.reason.message || e.reason)));
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+/* ===================== CATALOG (INR) ===================== */
+const DEFAULT_CATALOG = [
+  // Best sellers
+  {id:'p01',name:'Baby fabric shoes',cat:'Footwear',sec:'best',price:349,old:499,emoji:'👟',badge:'15%',rating:4},
+  {id:'p02',name:"Men's hoodie t-shirt",cat:'Clothes',sec:'best',price:599,old:799,emoji:'🧥',badge:'',rating:4},
+  {id:'p03',name:'Girls t-shirt',cat:'Clothes',sec:'best',price:249,old:'',emoji:'👕',badge:'',rating:3},
+  {id:'p04',name:'Woollen hat for men',cat:'Clothes',sec:'best',price:449,old:599,emoji:'🧢',badge:'sale',rating:4},
+  // New arrivals
+  {id:'p05',name:'Relaxed short sleeve T-shirt',cat:'Clothes',sec:'new',price:799,old:'',emoji:'👕',badge:'new',rating:4},
+  {id:'p06',name:'Girls pink embro design top',cat:'Clothes',sec:'new',price:1199,old:1499,emoji:'👚',badge:'new',rating:5},
+  {id:'p07',name:'Black floral wrap midi skirt',cat:'Clothes',sec:'new',price:1499,old:'',emoji:'👗',badge:'new',rating:4},
+  {id:'p08',name:'Pure garment dyed cotton shirt',cat:'Clothes',sec:'new',price:1299,old:'',emoji:'👔',badge:'new',rating:4},
+  {id:'p09',name:'Men yarn fleece full-zip jacket',cat:'Clothes',sec:'new',price:2199,old:2799,emoji:'🧥',badge:'new',rating:5},
+  {id:'p10',name:"Men's winter leather jacket",cat:'Clothes',sec:'new',price:3499,old:4299,emoji:'🧥',badge:'new',rating:5},
+  // Trending
+  {id:'p11',name:'Running & trekking shoes – white',cat:'Footwear',sec:'trending',price:2499,old:2999,emoji:'👟',badge:'',rating:4},
+  {id:'p12',name:'Trekking & running shoes – black',cat:'Footwear',sec:'trending',price:2799,old:'',emoji:'🥾',badge:'',rating:4},
+  {id:'p13',name:"Women's party wear shoes",cat:'Footwear',sec:'trending',price:1899,old:2399,emoji:'👠',badge:'sale',rating:4},
+  {id:'p14',name:"Sports claw women's shoes",cat:'Footwear',sec:'trending',price:1599,old:'',emoji:'👟',badge:'',rating:3},
+  {id:'p15',name:'Boot with suede detail',cat:'Footwear',sec:'trending',price:2299,old:'',emoji:'🥾',badge:'',rating:5},
+  {id:'p16',name:"Men's leather formal shoes",cat:'Footwear',sec:'trending',price:2699,old:3199,emoji:'👞',badge:'',rating:4},
+  // Top rated
+  {id:'p17',name:'Pocket watch with leather pouch',cat:'Watches',sec:'top',price:1799,old:'',emoji:'⌚',badge:'',rating:5},
+  {id:'p18',name:'Silver deer heart necklace',cat:'Jewelry',sec:'top',price:2999,old:3499,emoji:'📿',badge:'',rating:5},
+  {id:'p19',name:"Titan 100 ml women's perfume",cat:'Perfume',sec:'top',price:1499,old:1899,emoji:'🧴',badge:'',rating:4},
+  {id:'p20',name:"Men's leather reversible belt",cat:'Bags',sec:'top',price:699,old:'',emoji:'👜',badge:'',rating:4},
+  {id:'p21',name:'Platinum zircon classic ring',cat:'Jewelry',sec:'top',price:4999,old:5999,emoji:'💍',badge:'',rating:5},
+  {id:'p22',name:'Smart watch Vital Plus',cat:'Watches',sec:'top',price:3299,old:3999,emoji:'⌚',badge:'',rating:4},
+  {id:'p23',name:'Aviator sunglasses',cat:'Glasses',sec:'top',price:999,old:1299,emoji:'🕶️',badge:'sale',rating:4},
+  {id:'p24',name:'Rose gold peacock earrings',cat:'Jewelry',sec:'top',price:1299,old:'',emoji:'💎',badge:'',rating:5},
+  // Deals
+  {id:'p25',name:'Shampoo, conditioner & face wash pack',cat:'Cosmetics',sec:'deal',price:1199,old:1599,emoji:'🧴',badge:'25%',rating:4,sold:20,avail:40},
+  {id:'p26',name:'Rose gold diamond earrings',cat:'Jewelry',sec:'deal',price:14999,old:17999,emoji:'💎',badge:'sale',rating:5,sold:15,avail:40}
+];
+const SECTIONS = { best:'Best sellers', new:'New arrivals', trending:'Trending', top:'Top rated', deal:'Deal of the day' };
+const CAT_EMOJI = { Clothes:'👗', Footwear:'👟', Jewelry:'💍', Perfume:'🧴', Watches:'⌚', Cosmetics:'💄', Glasses:'🕶️', Bags:'👜' };
+const TINTS = ['#fde8ea','#e6f0ff','#fff3dc','#e9f7ef','#f1e9ff','#e5f6f8'];
+let catalog = store.get('bz_catalog', null) || JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+const prodById = id => catalog.find(p => p.id === id);
+const categories = () => [...new Set(catalog.map(p => p.cat))];
+
+/* ===================== STATE ===================== */
+let cart = store.get('bz_cart', {});         // {id: qty}
+let wish = store.get('bz_wish', []);
+let orders = store.get('bz_orders', []);
+let coupon = store.get('bz_coupon', '');
+const saveState = () => { store.set('bz_cart', cart); store.set('bz_wish', wish); store.set('bz_orders', orders); store.set('bz_coupon', coupon); updateCounts(); };
+function updateCounts(){
+  $('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+  $('wishCount').textContent = wish.length;
+}
+const cartItems = () => Object.entries(cart).map(([id, q]) => ({ p: prodById(id), q })).filter(x => x.p);
+function totals(){
+  const items = cartItems();
+  const sub = items.reduce((a, x) => a + x.p.price * x.q, 0);
+  const disc = coupon === 'PENDO10' ? Math.round(sub * 0.10) : 0;
+  const ship = sub - disc >= 999 || sub === 0 ? 0 : 99;
+  const gst = Math.round((sub - disc) * 0.18);
+  return { sub, disc, ship, gst, total: sub - disc + ship + gst, count: items.reduce((a, x) => a + x.q, 0) };
+}
+
+/* ===================== PENDO ===================== */
+const CFG = 'bz_pendo_cfg';
+let cfg = store.get(CFG, {});
+/* Before anyone logs in, the visitor is anonymous (Pendo generates the ID). Logging in or continuing as a guest replaces this. */
+if (!cfg.visitor) cfg.visitor = { role: 'shopper', language: 'en-IN', beta_user: false, user_type: 'anonymous' };
+if (!cfg.account) cfg.account = { id: 'anonymous-accounts', name: 'Anonymous shoppers', plan: 'free', industry: 'retail', lifetime_value_inr: 0 };
+if (cfg.anon === undefined) cfg.anon = true;
+const saveCfg = () => store.set(CFG, cfg);
+function payload(){ const v = Object.assign({}, cfg.visitor); if (cfg.anon) delete v.id; return { visitor: v, account: Object.assign({}, cfg.account) }; }
+const hasPendo = () => !!(window.pendo && typeof pendo.identify === 'function');
+const pendoReady = () => { try { return !!(pendo.isReady && pendo.isReady()); } catch(e){ return false; } };
+const sc = f => { try { return f(); } catch(e){ return undefined; } };
+
+let snippetLoaded = false;
+function installPendo(key, host){
+  if (snippetLoaded) return; snippetLoaded = true;
+  (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track'];
+    for(w=0,x=v.length;w<x;++w)(function(m){o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+    y=e.createElement(n);y.async=!0;y.src='https://'+host+'/agent/static/'+key+'/pendo.js';
+    y.onerror=function(){log('error','Failed to load Pendo agent from '+y.src+' (check key / region / ad-blocker)');};
+    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);
+  })(window,document,'script','pendo');
+  pendo.initialize(payload()); log('api', 'pendo.initialize()', payload());
+}
+function callPendo(fn, ...a){
+  if (!hasPendo()) { toast('Pendo not loaded yet: open Pendo Setup'); log('error', 'pendo.' + fn + '() skipped: Pendo not loaded'); return; }
+  log('api', 'pendo.' + fn + '()', a.length ? a[0] : undefined);
+  try { return pendo[fn](...a); } catch(e){ log('error', 'pendo.' + fn + ' failed: ' + e.message); }
+}
+function track(name, props){
+  props = Object.assign({ currency: 'INR' }, props || {});
+  if (!hasPendo()) { log('error', 'pendo.track("' + name + '") NOT sent: Pendo not loaded', props); return; }
+  try { pendo.track(name, props); log('track', 'pendo.track("' + name + '")', props); } catch(e){ log('error', 'track failed: ' + e.message); }
+}
+
+/* dialogs */
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).close()));
+$('cfgRegion').onchange = () => { $('customWrap').style.display = $('cfgRegion').value === 'custom' ? 'block' : 'none'; };
+$('btnSetup').onclick = () => {
+  $('cfgKey').value = cfg.apiKey || DEFAULT_API_KEY;
+  const known = [...$('cfgRegion').options].some(o => o.value === cfg.host);
+  $('cfgRegion').value = known ? cfg.host : (cfg.host ? 'custom' : 'cdn.pendo.io');
+  $('cfgHost').value = known ? '' : (cfg.host || '');
+  $('customWrap').style.display = $('cfgRegion').value === 'custom' ? 'block' : 'none';
+  $('dlgSetup').showModal();
+};
+$('btnLoadPendo').onclick = () => {
+  const key = $('cfgKey').value.trim(), host = $('cfgRegion').value === 'custom' ? $('cfgHost').value.trim() : $('cfgRegion').value;
+  if (!key || !host) { alert('Enter the API key and region/host.'); return; }
+  cfg.apiKey = key; cfg.host = host; saveCfg();
+  $('dlgSetup').close();
+  if (snippetLoaded) { location.reload(); return; }
+  installPendo(key, host);
+};
+$('btnForgetPendo').onclick = () => { delete cfg.apiKey; saveCfg(); location.reload(); };
+$('btnDiag').onclick = () => {
+  const r = {
+    snippetScript: [...document.scripts].some(s => /pendo/i.test(s.src)),
+    pendoObject: hasPendo(), isReady: pendoReady(),
+    visitorId: sc(() => pendo.getVisitorId()), accountId: sc(() => pendo.getAccountId()),
+    pendoNetworkCalls: netCount, url: location.href,
+    metadata: sc(() => pendo.getSerializedMetadata && pendo.getSerializedMetadata())
+  };
+  $('diagOut').style.display = 'block'; $('diagOut').textContent = JSON.stringify(r, null, 2);
+};
+
+$('btnChangeVisitor').onclick = () => { $('newVisitor').value = cfg.visitor.id || ''; $('newAnon').checked = cfg.anon; $('dlgVisitor').showModal(); };
+$('randVisitor').onclick = () => { $('newVisitor').value = 'shopper-' + rnd(5); };
+$('applyVisitor').onclick = () => {
+  cfg.anon = $('newAnon').checked; if ($('newVisitor').value.trim()) cfg.visitor.id = $('newVisitor').value.trim();
+  saveCfg(); $('dlgVisitor').close(); callPendo('identify', payload()); toast('Visitor updated'); refreshStatus();
+};
+$('btnChangeAccount').onclick = () => { $('newAccount').value = cfg.account.id; $('dlgAccount').showModal(); };
+$('randAccount').onclick = () => { $('newAccount').value = 'acct-' + rnd(4); };
+$('applyAccount').onclick = () => {
+  if ($('newAccount').value.trim()) cfg.account.id = $('newAccount').value.trim();
+  saveCfg(); $('dlgAccount').close(); callPendo('identify', payload()); toast('Account updated'); refreshStatus();
+};
+function openMeta(){
+  const v = cfg.visitor, a = cfg.account;
+  $('mEmail').value = v.email || ''; $('mName').value = v.full_name || ''; $('mRole').value = v.role; $('mCity').value = v.city; $('mBeta').checked = !!v.beta_user;
+  $('mAcctName').value = a.name || ''; $('mPlan').value = a.plan; $('mIndustry').value = a.industry; $('mLtv').value = a.lifetime_value_inr || 0;
+  $('dlgMeta').showModal();
+}
+$('btnUpdateMeta').onclick = openMeta; $('acct-update').onclick = openMeta;
+$('applyMeta').onclick = () => {
+  Object.assign(cfg.visitor, { email: $('mEmail').value, full_name: $('mName').value, role: $('mRole').value, city: $('mCity').value, beta_user: $('mBeta').checked });
+  Object.assign(cfg.account, { name: $('mAcctName').value, plan: $('mPlan').value, industry: $('mIndustry').value, lifetime_value_inr: Number($('mLtv').value) || 0 });
+  saveCfg(); $('dlgMeta').close(); callPendo('updateOptions', payload()); toast('Metadata updated'); renderAcct();
+};
+$('selLang').onchange = () => { cfg.visitor.language = $('selLang').value; saveCfg(); callPendo('updateOptions', payload()); renderAcct(); };
+$('selLang').value = cfg.visitor.language || 'en-IN';
+
+function refreshStatus(){
+  const loaded = !!(window.pendo && (pendo.VERSION || pendo.getVersion));
+  $('stAgent').className = 'st ' + (loaded ? 'ok' : (hasPendo() ? '' : 'bad'));
+  $('stAgent').textContent = 'Agent: ' + (loaded ? (pendoReady() ? 'ready' : 'loaded') : (hasPendo() ? 'loading…' : 'not loaded'));
+  $('stVisitor').textContent = 'Visitor: ' + (sc(() => pendo.getVisitorId()) || (cfg.anon ? 'anonymous' : cfg.visitor.id));
+  $('stAccount').textContent = 'Account: ' + (sc(() => pendo.getAccountId()) || cfg.account.id);
+}
+setInterval(refreshStatus, 1500);
+try { new PerformanceObserver(l => l.getEntries().forEach(en => {
+  if (/pendo\.io/i.test(en.name)) { netCount++; $('stNet').textContent = 'Pendo calls: ' + netCount; if (/\/data\/|ptm\.gif/.test(en.name)) log('net', 'DATA ' + en.name.slice(0, 130)); }
+})).observe({ type: 'resource', buffered: true }); } catch(e){}
+
+/* ===================== RENDER HELPERS ===================== */
+const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const tint = p => TINTS[(parseInt(p.id.replace(/\D/g, ''), 10) || 0) % TINTS.length];
+function card(p){
+  const on = wish.includes(p.id);
+  return `<article class="prod" data-product-id="${esc(p.id)}">
+    <a class="pimg" href="#/product/${esc(p.id)}" style="background:${tint(p)}" aria-label="${esc(p.name)}">${p.emoji || CAT_EMOJI[p.cat] || '📦'}${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</a>
+    <button class="wish ${on ? 'on' : ''}" data-act="wish" data-id="${esc(p.id)}" title="Add to wishlist" aria-label="Add to wishlist">${on ? '♥' : '♡'}</button>
+    <div class="pbody">
+      <a class="pcat" href="#/category/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a>
+      <a class="pname" href="#/product/${esc(p.id)}">${esc(p.name)}</a>
+      <div class="stars">${stars(p.rating || 4)}</div>
+      <div class="price">${money(p.price)}${p.old ? `<del>${money(p.old)}</del>` : ''}</div>
+      <div class="pbtns"><button class="btn primary sm" data-act="add" data-id="${esc(p.id)}">Add to cart</button><a class="btn sm" href="#/product/${esc(p.id)}">View</a></div>
+    </div></article>`;
+}
+function dealCard(p){
+  const sold = p.sold || 10, avail = p.avail || 30, pct = Math.min(100, Math.round(sold / (sold + avail) * 100));
+  return `<article class="prod" data-product-id="${esc(p.id)}">
+    <a class="pimg" href="#/product/${esc(p.id)}" style="background:${tint(p)}">${p.emoji || '📦'}${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</a>
+    <div class="pbody">
+      <a class="pname" href="#/product/${esc(p.id)}">${esc(p.name)}</a>
+      <div class="stars">${stars(p.rating || 4)}</div>
+      <div class="price">${money(p.price)}${p.old ? `<del>${money(p.old)}</del>` : ''}</div>
+      <button class="btn primary sm" data-act="add" data-id="${esc(p.id)}" style="align-self:flex-start">Add to cart</button>
+      <div class="hint">Already sold: <b>${sold}</b> · Available: <b>${avail}</b></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="timer" data-timer><div><b>0</b><small>Days</small></div><div><b>0</b><small>Hours</small></div><div><b>0</b><small>Min</small></div><div><b>0</b><small>Sec</small></div></div>
+    </div></article>`;
+}
+const BLOGS = [
+  { t:'How to style winter jackets this season', c:'Fashion', a:'Priya', d:'Nov 18, 2026', e:'🧥' },
+  { t:'5 festive gifts under ₹ 2,000', c:'Gifting', a:'Rohan', d:'Nov 02, 2026', e:'🎁' },
+  { t:'Choosing the right running shoes', c:'Footwear', a:'Meera', d:'Oct 21, 2026', e:'👟' },
+  { t:'Jewellery care: keep your silver shining', c:'Jewelry', a:'Anil', d:'Oct 05, 2026', e:'💍' }
+];
+const blogCard = (b, i) => `<article class="blog" data-blog="${i}"><div class="bi">${b.e}</div><div class="bb"><span class="tagx">${esc(b.c)}</span><h4 style="margin:8px 0 4px"><a href="#/blog" class="blog-link" data-i="${i}">${esc(b.t)}</a></h4><div class="hint">${esc(b.a)} · ${esc(b.d)}</div></div></article>`;
+
+function renderHome(){
+  $('catTiles').innerHTML = categories().map(c => `<a class="cat" href="#/category/${encodeURIComponent(c)}"><div class="e">${CAT_EMOJI[c] || '📦'}</div><b>${esc(c)}</b><small>${catalog.filter(p => p.cat === c).length} items</small><small style="color:var(--brand)">Show all</small></a>`).join('');
+  ['best','new','trending','top'].forEach(s => { $('sec-' + s).innerHTML = catalog.filter(p => p.sec === s).map(card).join('') || '<p class="hint">No products in this section.</p>'; });
+  $('sec-deal').innerHTML = catalog.filter(p => p.sec === 'deal').map(dealCard).join('') || '<p class="hint">No deals.</p>';
+  $('homeBlogs').innerHTML = BLOGS.slice(0, 3).map(blogCard).join('');
+  $('catMenu').innerHTML = categories().map(c => `<a href="#/category/${encodeURIComponent(c)}">${CAT_EMOJI[c] || '📦'} ${esc(c)}</a>`).join('');
+}
+function renderCategory(name, query){
+  let list = query ? searchProducts(query) : catalog.filter(p => p.cat === name);
+  if ($('onlySale').checked) list = list.filter(p => p.old);
+  const s = $('sortSel').value;
+  if (s === 'pa') list = list.slice().sort((a, b) => a.price - b.price);
+  if (s === 'pd') list = list.slice().sort((a, b) => b.price - a.price);
+  if (s === 'r') list = list.slice().sort((a, b) => b.rating - a.rating);
+  const title = query ? 'Search results for “' + query + '”' : name;
+  $('catTitle').textContent = title; $('crName').textContent = title;
+  $('catGrid').innerHTML = list.map(card).join('');
+  const comps = query ? searchComponents(query) : [];
+  $('compResultsWrap').style.display = query ? 'block' : 'none';
+  $('prodHeading').style.display = query ? 'block' : 'none';
+  $('compCount').textContent = comps.length; $('prodCount').textContent = list.length;
+  $('compResults').innerHTML = comps.length ? comps.map(e => `<div class="comp-row"><div><b>${esc(e.name)}</b> <span class="tagx">${esc(e.type)}</span><div class="hint">Found on: ${e.route ? esc(e.route) : 'every page'} · element #${esc(e.target)}</div></div><button class="btn sm primary comp-go" data-key="${esc(e.key)}">Go to component</button></div>`).join('') : '<p class="hint">No matching pages or components.</p>';
+  $('catEmpty').style.display = (list.length || comps.length) ? 'none' : 'block';
+}
+function renderProduct(id){
+  const p = prodById(id), v = $('view-product');
+  if (!p) { v.innerHTML = '<p>Product not found. <a href="#/home">Back home</a></p>'; return; }
+  const rel = catalog.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  v.innerHTML = `<div class="crumbs"><a href="#/home">Home</a> / <a href="#/category/${encodeURIComponent(p.cat)}">${esc(p.cat)}</a> / ${esc(p.name)}</div>
+  <div class="pd" data-product-id="${esc(p.id)}">
+    <div class="big" style="background:${tint(p)}">${p.emoji || '📦'}</div>
+    <div>
+      <span class="pcat">${esc(p.cat)}</span>
+      <h2 style="margin:4px 0" id="pd-name">${esc(p.name)}</h2>
+      <div class="stars">${stars(p.rating || 4)} <span class="hint">(${20 + (p.rating || 4) * 7} reviews)</span></div>
+      <div class="price" style="font-size:28px;margin:8px 0" id="pd-price">${money(p.price)}${p.old ? `<del>${money(p.old)}</del>` : ''}</div>
+      <p class="hint">Inclusive of all taxes (18% GST shown at checkout). Free delivery above ₹ 999.</p>
+      <label for="pd-size">Size</label>
+      <select id="pd-size" style="max-width:200px"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select>
+      <label>Quantity</label>
+      <div class="qty"><button id="pd-minus" aria-label="Decrease">−</button><span id="pd-qty">1</span><button id="pd-plus" aria-label="Increase">+</button></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="pd-add" data-id="${esc(p.id)}">Add to cart</button>
+        <button class="btn dark" id="pd-buy" data-id="${esc(p.id)}">Buy now</button>
+        <button class="btn" id="pd-wish" data-act="wish" data-id="${esc(p.id)}">${wish.includes(p.id) ? '♥ In wishlist' : '♡ Wishlist'}</button>
+      </div>
+      <div class="row" style="margin-top:16px"><label style="margin:0">Pincode check</label><input type="text" id="pd-pin" maxlength="6" style="width:120px"><button class="btn sm" id="pd-pin-btn">Check</button><span class="hint" id="pd-pin-out"></span></div>
+      <details style="margin-top:14px" id="pd-desc"><summary>Description</summary><p>A great demo product used for testing Pendo features: page tagging, feature clicks and track events.</p></details>
+      <details id="pd-ship"><summary>Shipping &amp; returns</summary><p>Ships in 3–5 days. 7-day return window.</p></details>
+    </div></div>
+  <h2 class="sec">You may also like</h2><div class="grid">${rel.map(card).join('')}</div>`;
+  let q = 1;
+  $('pd-plus').onclick = () => { q++; $('pd-qty').textContent = q; };
+  $('pd-minus').onclick = () => { q = Math.max(1, q - 1); $('pd-qty').textContent = q; };
+  $('pd-add').onclick = () => addToCart(p.id, q, 'product_page');
+  $('pd-buy').onclick = () => { addToCart(p.id, q, 'buy_now'); location.hash = '#/checkout'; };
+  $('pd-pin-btn').onclick = () => { const ok = /^\d{6}$/.test($('pd-pin').value); $('pd-pin-out').textContent = ok ? 'Delivery available in 3–5 days' : 'Enter a valid 6-digit PIN'; track('pincode_checked', { valid: ok }); };
+  track('product_viewed', { product_id: p.id, product_name: p.name, category: p.cat, price: p.price });
+}
+function renderWish(){
+  const items = wish.map(prodById).filter(Boolean);
+  $('wishGrid').innerHTML = items.map(card).join(''); $('wishEmpty').style.display = items.length ? 'none' : 'block';
+}
+function renderCart(){
+  const items = cartItems(), t = totals();
+  $('cartBody').innerHTML = items.length ? `<table><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead><tbody>` +
+    items.map(({ p, q }) => `<tr data-cart-id="${esc(p.id)}"><td><b>${p.emoji || ''} ${esc(p.name)}</b></td><td>${money(p.price)}</td>
+      <td><div class="qty"><button data-act="dec" data-id="${esc(p.id)}">−</button><span>${q}</span><button data-act="inc" data-id="${esc(p.id)}">+</button></div></td>
+      <td>${money(p.price * q)}</td><td><button class="btn sm" data-act="remove" data-id="${esc(p.id)}">Remove</button></td></tr>`).join('') + '</tbody></table>'
+    : '<p class="hint">Your cart is empty. <a href="#/home">Start shopping</a></p>';
+  $('cartSummary').innerHTML = summaryHtml(t, true);
+  const ab = $('applyCoupon'); if (ab) ab.onclick = applyCoupon;
+}
+function summaryHtml(t, withCta){
+  return `<h3 style="margin-top:0">Order summary</h3>
+    <div><span>Items (${t.count})</span><span>${money(t.sub)}</span></div>
+    ${t.disc ? `<div><span>Coupon PENDO10</span><span style="color:var(--ok)">− ${money(t.disc)}</span></div>` : ''}
+    <div><span>Shipping</span><span>${t.ship ? money(t.ship) : 'Free'}</span></div>
+    <div><span>GST (18%)</span><span>${money(t.gst)}</span></div>
+    <div class="t"><span>Total</span><span>${money(t.total)}</span></div>
+    ${withCta ? `<div class="row" style="margin-top:12px"><input type="text" id="couponInput" placeholder="Coupon code" class="g" value="${esc(coupon)}"><button class="btn sm" id="applyCoupon">Apply</button></div>
+    <button class="btn primary" style="width:100%;margin-top:12px" id="btnCheckout" ${t.count ? '' : 'disabled'}>Proceed to checkout</button>` : ''}`;
+}
+function renderCheckout(){
+  const t = totals();
+  const items = cartItems();
+  $('checkoutSummary').innerHTML = summaryHtml(t, false) + '<hr>' + items.map(({ p, q }) => `<div><span>${esc(p.name)} × ${q}</span><span>${money(p.price * q)}</span></div>`).join('');
+}
+/* renderOrders / renderAcct / prefillCheckout are defined in the BACKEND + LOGIN block further down */
+function renderBlog(){ $('blogList').innerHTML = BLOGS.map(blogCard).join(''); }
+
+/* ===================== CART ACTIONS ===================== */
+function addToCart(id, qty, source){
+  const p = prodById(id); if (!p) return;
+  cart[id] = (cart[id] || 0) + (qty || 1); saveState(); toast('Added: ' + p.name);
+  track('add_to_cart', { product_id: p.id, product_name: p.name, category: p.cat, price: p.price, quantity: qty || 1, source: source || 'card' });
+  if (current.view === 'cart') renderCart();
+}
+function toggleWish(id){
+  const p = prodById(id); if (!p) return;
+  const i = wish.indexOf(id);
+  if (i >= 0) { wish.splice(i, 1); track('remove_from_wishlist', { product_id: id }); } else { wish.push(id); track('add_to_wishlist', { product_id: id, product_name: p.name, price: p.price }); }
+  saveState(); rerender();
+}
+function applyCoupon(){
+  const c = ($('couponInput').value || '').trim().toUpperCase();
+  if (c === 'PENDO10') { coupon = c; saveState(); toast('Coupon applied: 10% off'); track('coupon_applied', { code: c, valid: true }); }
+  else { coupon = ''; saveState(); toast('Invalid coupon'); track('coupon_applied', { code: c, valid: false }); }
+  renderCart();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'add') addToCart(id, 1, 'card');
+  if (act === 'wish') toggleWish(id);
+  if (act === 'inc') { cart[id]++; saveState(); renderCart(); track('cart_quantity_changed', { product_id: id, direction: 'up' }); }
+  if (act === 'dec') { cart[id] = Math.max(1, cart[id] - 1); saveState(); renderCart(); track('cart_quantity_changed', { product_id: id, direction: 'down' }); }
+  if (act === 'remove') { const p = prodById(id); delete cart[id]; saveState(); renderCart(); track('remove_from_cart', { product_id: id, product_name: p && p.name }); }
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'btnCheckout') { const t = totals(); track('checkout_started', { cart_value: t.total, items: t.count }); location.hash = '#/checkout'; }
+  const bl = e.target.closest('.blog-link'); if (bl) { e.preventDefault(); const b = BLOGS[+bl.dataset.i]; track('blog_opened', { title: b.t, category: b.c }); toast('Opened: ' + b.t); }
+});
+/* ===================== SEARCH: products + site components ===================== */
+let pendingFocus = null;
+const normHash = h => '#/' + (String(h || '').replace(/^#\/?/, '') || 'home');
+/* route:null = global element present on every page (header, demo bar, footer) */
+function getComponentIndex(){
+  const P = '#/product/' + (catalog[0] ? catalog[0].id : 'p01');
+  const E = (key, name, type, route, target, kw) => ({ key, name, type, route, target, kw: kw || '' });
+  return [
+    // pages
+    E('pg-home','Home page','Page','#/home','view-home','landing main start'),
+    E('pg-category','Category listing page','Page','#/category/Clothes','view-category','products list plp'),
+    E('pg-product','Product detail page','Page',P,'view-product','item pdp'),
+    E('pg-cart','Shopping cart page','Page','#/cart','view-cart','basket bag items'),
+    E('pg-checkout','Checkout page','Page','#/checkout','view-checkout','payment delivery order'),
+    E('pg-orders','My orders page','Page','#/orders','view-orders','order history purchases'),
+    E('pg-account','My account page','Page','#/account','view-account','profile'),
+    E('pg-wishlist','Wishlist page','Page','#/wishlist','view-wishlist','favourites saved heart'),
+    E('pg-blog','Blog page','Page','#/blog','view-blog','articles posts'),
+    E('pg-forms','Forms playground page','Page','#/forms','view-forms','form'),
+    E('pg-components','UI components page','Page','#/components','view-components','playground widgets'),
+    E('pg-nested','Nested pages (Level 1)','Page','#/nested/level-1','view-nested','level multi page path url'),
+    E('pg-shadow','Shadow Realm page','Page','#/nested/shadow-realm','view-nested','hidden nested'),
+    // global header / demo bar / footer
+    E('hd-search','Search bar','Component',null,'searchForm','find query'),
+    E('hd-logo','Logo','Component',null,'logo','brand home link'),
+    E('hd-cart','Cart icon with item counter','Button',null,'hdr-cart','basket badge count'),
+    E('hd-wish','Wishlist icon with counter','Button',null,'hdr-wishlist','heart favourites badge count'),
+    E('hd-acct','Account icon','Button',null,'hdr-account','user profile'),
+    E('hd-nav','Main navigation menu','Navigation',null,'mainNav','nav links menu'),
+    E('hd-cats','Categories dropdown menu','Navigation',null,'nav-categories','mega menu dropdown'),
+    E('dm-label','Demo site label','Component',null,'demo-label','banner warning'),
+    E('dm-setup','Pendo Setup button','Button',null,'btnSetup','api key snippet install region'),
+    E('dm-visitor','Change Visitor Id button','Button',null,'btnChangeVisitor','identify user anonymous'),
+    E('dm-account','Change Account ID button','Button',null,'btnChangeAccount','identify'),
+    E('dm-meta','Update Visitor Metadata button','Button',null,'btnUpdateMeta','segment role plan city'),
+    E('dm-catalog','Edit products & prices (INR) button','Button',null,'btnEditCatalog','catalog rupee price admin'),
+    E('dm-lang','Language selector','Control',null,'selLang','locale english hindi tamil'),
+    E('dm-cur','Currency selector (INR)','Control',null,'selCur','rupee money'),
+    E('ft','Footer','Section',null,'siteFooter','links contact address'),
+    E('log','Live event log drawer','Component',null,'logDrawer','debug console track events'),
+    // home sections
+    E('hm-banners','Hero banners','Section','#/home','banner-1','sale offer sunglasses fashion shop now carousel'),
+    E('hm-cats','Category tiles','Section','#/home','catTiles','shop by category'),
+    E('hm-best','Best sellers list','Section','#/home','sec-best','products repeating'),
+    E('hm-new','New arrivals list','Section','#/home','sec-new','products repeating'),
+    E('hm-trend','Trending list','Section','#/home','sec-trending','products repeating'),
+    E('hm-top','Top rated list','Section','#/home','sec-top','products repeating'),
+    E('hm-deal','Deal of the day','Section','#/home','sec-deal','offer discount sold available progress bar'),
+    E('hm-timer','Countdown timer','Component','#/home','sec-deal','days hours min sec deal'),
+    E('hm-promo','Promo banner (25% discount)','Component','#/home','promoBanner','summer offer code'),
+    E('hm-svc','Our services strip','Section','#/home','svcStrip','delivery returns support payments'),
+    E('hm-blog','Blog cards','Section','#/home','homeBlogs','articles latest'),
+    E('hm-news','Newsletter signup form','Form','#/home','newsletter','subscribe email'),
+    // category / product
+    E('ca-sort','Sort by dropdown','Control','#/category/Clothes','sortSel','order price rating featured'),
+    E('ca-sale','On sale only filter checkbox','Control','#/category/Clothes','onlySale','discount filter'),
+    E('pd-size','Size selector','Control',P,'pd-size','dropdown variant'),
+    E('pd-qty','Quantity stepper (+ / -)','Control',P,'pd-qty','increase decrease plus minus'),
+    E('pd-add','Add to cart button (product page)','Button',P,'pd-add','buy'),
+    E('pd-buy','Buy now button','Button',P,'pd-buy','purchase'),
+    E('pd-wish','Wishlist button (product page)','Button',P,'pd-wish','heart favourite'),
+    E('pd-pin','Pincode check','Form',P,'pd-pin','delivery availability zip'),
+    E('pd-desc','Description accordion','Component',P,'pd-desc','details expand collapse'),
+    // wishlist / cart / checkout / orders / account / blog
+    E('wl-grid','Wishlist items grid','Section','#/wishlist','wishGrid','saved products'),
+    E('ct-table','Cart items table','Component','#/cart','cartBody','products quantity remove'),
+    E('ct-coupon','Coupon code field','Form','#/cart','couponInput','promo discount PENDO10 apply'),
+    E('ct-summary','Order summary (cart)','Component','#/cart','cartSummary','total gst shipping subtotal'),
+    E('ct-go','Proceed to checkout button','Button','#/cart','btnCheckout','continue'),
+    E('co-form','Delivery details form','Form','#/checkout','checkoutForm','address name phone email city pin'),
+    E('co-state','State dropdown','Control','#/checkout','co-state','select maharashtra karnataka india'),
+    E('co-date','Delivery date picker','Control','#/checkout','co-date','calendar'),
+    E('co-pay','Payment method options (UPI, Card, Net banking, COD)','Control','#/checkout','pay-upi','radio buttons cash'),
+    E('co-file','File upload button','Control','#/checkout','co-file','attachment choose browse'),
+    E('co-drop','Drag & drop zone','Component','#/checkout','dropZone','upload file drop'),
+    E('co-gift','Gift checkbox','Control','#/checkout','co-gift','present'),
+    E('co-terms','Terms & conditions checkbox','Control','#/checkout','co-terms','agree'),
+    E('co-place','Place order button','Button','#/checkout','btnPlaceOrder','submit purchase'),
+    E('co-sum','Order summary (checkout)','Component','#/checkout','checkoutSummary','total gst'),
+    E('or-table','Orders table','Component','#/orders','ordersBody','history'),
+    E('ac-meta','Visitor profile metadata (JSON)','Component','#/account','acctMeta','pendo visitor account segment'),
+    E('ac-set','Settings checkboxes','Form','#/account','set-email','notifications sms dark mode preferences'),
+    E('ac-out','Log out button','Button','#/account','acct-logout','sign out'),
+    E('bl-list','Blog article list','Section','#/blog','blogList','posts'),
+    // forms playground
+    E('fm-contact','Contact us form','Form','#/forms','contactForm','message name email topic'),
+    E('fm-rate','Satisfaction slider (range)','Control','#/forms','cf-rate','range rating'),
+    E('fm-file','Attachment upload (contact form)','Control','#/forms','cf-file','file upload'),
+    E('fm-step','Multi-step form','Form','#/forms','stepper','wizard next back done'),
+    E('fm-country','Country dropdown','Control','#/forms','ms-country','select india nepal'),
+    // components playground
+    E('cm-btn','Buttons (primary, secondary, icon, disabled)','Button','#/components','cmp-primary','same class repeat'),
+    E('cm-tabs','Tabs','Component','#/components','cmpTabs','overview details reviews'),
+    E('cm-acc','Accordion','Component','#/components','acc1','shipping return expand collapse'),
+    E('cm-modal','Modal dialog button','Button','#/components','cmp-modal','popup dialog'),
+    E('cm-tip','Tooltip target','Component','#/components','cmp-tooltip-target','hover'),
+    E('cm-toggle','Show / hide element toggle','Control','#/components','cmp-toggle','visibility'),
+    E('cm-delay','Button added after 3s (delayed element)','Button','#/components','cmp-delay','dynamic late'),
+    E('cm-rand','Random-class button','Button','#/components','cmp-rand','dynamic css class'),
+    E('cm-rotid','Button whose id changes','Button','#/components','cmp-rotid','dynamic id'),
+    E('cm-rage','Rage click zone','Component','#/components','rageZone','frustration clicks'),
+    E('cm-dead','Dead click button','Button','#/components','cmp-dead','frustration nothing'),
+    E('cm-err','Throw JS error button','Button','#/components','cmp-jserr','error exception'),
+    E('cm-404','Fetch 404 button','Button','#/components','cmp-404','error network'),
+    // guides
+    E('gd-new','New feature button (guide target)','Guide target','#/components','g-new-feature','tooltip walkthrough'),
+    E('gd-badge','Badge target','Guide target','#/components','g-badge','badge guide'),
+    E('gd-slot','Banner slot (guide insert target)','Guide target','#/components','g-banner-slot','banner guide insert'),
+    E('gd-name','Show guide by name','Guide target','#/components','guideName','showGuideByName'),
+    E('gd-id','Show guide by id','Guide target','#/components','guideId','showGuideById'),
+    E('gd-list','List my guides button','Button','#/components','btnListGuides','pendo guides'),
+    E('gd-clear','Clear Pendo storage button','Button','#/components','btnClearPendo','reset cookies'),
+    E('ns-links','Nested page links (Level 1-3)','Navigation','#/nested/level-1','nest-1','multi page path'),
+    // login, profile, orders, iframes
+    E('hd-login','Login / Sign up button','Button',null,'hdr-login','otp sign in guest account'),
+    E('ac-prof','Profile form (name, email, phone, address)','Form','#/account','acctProfileForm','details metadata country city pincode dob gender language'),
+    E('ac-ord','My orders list (account)','Component','#/account','acctOrders','history cod order details'),
+    E('ac-exp','Download orders CSV / JSON (account)','Button','#/account','ord-csv','export analysis data'),
+    E('or-exp','Download orders CSV (orders page)','Button','#/orders','ord-csv-2','export analysis data'),
+    E('or-ref','Refresh order status (orders page)','Button','#/orders','ord-refresh-2','live order status update'),
+    E('co-cod','Cash on delivery option','Control','#/checkout','pay-cod','cod pay later no payment'),
+    E('pg-iframes','Iframes page','Page','#/iframes','view-iframes','embed frame embedded'),
+    E('if-a','Iframe A: same-origin, Pendo snippet inside','Component','#/iframes','frameA','embedded frame srcdoc'),
+    E('if-b','Iframe B: same-origin, no snippet inside','Component','#/iframes','frameB','embedded frame srcdoc'),
+    E('if-c','Iframe C: cross-origin page','Component','#/iframes','frameC','embedded frame external'),
+    E('if-d','Iframe D: cross-origin map embed','Component','#/iframes','frameD','embedded frame map external'),
+    E('if-ping','postMessage to frame A button','Button','#/iframes','if-ping','iframe message cross frame'),
+    E('if-reload','Reload frames button','Button','#/iframes','if-reload','iframe refresh')
+  ];
+}
+const tokens = q => String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+function searchProducts(q){
+  const t = tokens(q);
+  return catalog.filter(p => { const h = (p.name + ' ' + p.cat + ' ' + (SECTIONS[p.sec] || '') + ' ' + p.price).toLowerCase(); return t.every(x => h.includes(x)); });
+}
+function searchComponents(q){
+  const t = tokens(q); if (!t.length) return [];
+  return getComponentIndex().map(e => {
+    const n = e.name.toLowerCase(), h = n + ' ' + e.type.toLowerCase() + ' ' + e.kw.toLowerCase();
+    if (!t.every(x => h.includes(x))) return null;
+    let s = 0; t.forEach(x => { s += n.startsWith(x) ? 4 : n.includes(x) ? 3 : 1; });
+    return { e, s };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).map(x => x.e);
+}
+function focusTarget(t){
+  pendingFocus = null;
+  const el = /^[.\[#]/.test(t) ? document.querySelector(t) : document.getElementById(t);
+  if (!el) { toast('Component not found on this page'); log('error', 'Search target not found: ' + t); return; }
+  if (!el.getClientRects().length) { toast('That element is hidden right now (for example, log in to see it)'); return; }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 3300);
+  log('info', 'Search jumped to component', { target: t });
+}
+function goComponent(en){
+  track('component_search_result_clicked', { component: en.name, component_type: en.type, target: en.target, page: en.route || 'global', query: $('searchInput').value.trim() });
+  closeSuggest();
+  if (!en.route || normHash(location.hash) === normHash(en.route)) { focusTarget(en.target); return; }
+  pendingFocus = en.target; location.hash = en.route;
+}
+function doSearch(){
+  const q = $('searchInput').value.trim(); if (!q) return;
+  closeSuggest();
+  track('search_performed', { query: q, products_found: searchProducts(q).length, components_found: searchComponents(q).length });
+  const target = '#/category/search/' + encodeURIComponent(q);
+  if (normHash(location.hash) === normHash(target)) route(); else location.hash = target;
+}
+$('searchForm').onsubmit = e => { e.preventDefault(); doSearch(); };
+
+const sug = $('searchSuggest'); let sugIdx = -1;
+function closeSuggest(){ sug.classList.remove('open'); sugIdx = -1; }
+function renderSuggest(){
+  const q = $('searchInput').value.trim();
+  if (!q) { closeSuggest(); return; }
+  const prods = searchProducts(q), comps = searchComponents(q);
+  let h = '';
+  if (prods.length) h += '<div class="sg-h">Products (' + prods.length + ')</div>' + prods.slice(0, 4).map(p => `<a class="sg-i" data-kind="p" data-id="${esc(p.id)}" href="#/product/${esc(p.id)}"><span>${p.emoji || '📦'} ${esc(p.name)}</span><span class="sg-m">${money(p.price)}</span></a>`).join('');
+  if (comps.length) h += '<div class="sg-h">Pages &amp; components (' + comps.length + ')</div>' + comps.slice(0, 6).map(e => `<a class="sg-i" data-kind="c" data-key="${esc(e.key)}" href="${esc(e.route || '#')}"><span>${esc(e.name)}</span><span class="tagx">${esc(e.type)}</span></a>`).join('');
+  h += h ? `<a class="sg-i" data-kind="all" href="#"><b>See all results for “${esc(q)}”</b></a>` : '<div class="sg-h">No matches for “' + esc(q) + '”</div>';
+  sug.innerHTML = h; sug.classList.add('open'); sugIdx = -1;
+}
+sug.addEventListener('click', e => {
+  const a = e.target.closest('.sg-i'); if (!a) return;
+  const k = a.dataset.kind;
+  if (k === 'c') { e.preventDefault(); const en = getComponentIndex().find(x => x.key === a.dataset.key); if (en) goComponent(en); }
+  else if (k === 'p') { track('search_result_clicked', { kind: 'product', product_id: a.dataset.id, query: $('searchInput').value.trim() }); closeSuggest(); }
+  else { e.preventDefault(); doSearch(); }
+});
+$('searchInput').addEventListener('input', renderSuggest);
+$('searchInput').addEventListener('focus', renderSuggest);
+$('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeSuggest(); return; }
+  const items = [...sug.querySelectorAll('.sg-i')];
+  if (!items.length || !sug.classList.contains('open')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    sugIdx = e.key === 'ArrowDown' ? (sugIdx + 1) % items.length : (sugIdx <= 0 ? items.length - 1 : sugIdx - 1);
+    items.forEach((x, i) => x.classList.toggle('on', i === sugIdx)); items[sugIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && sugIdx >= 0) { e.preventDefault(); items[sugIdx].click(); }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.searchWrap')) closeSuggest();
+  const b = e.target.closest('.comp-go');
+  if (b) { const en = getComponentIndex().find(x => x.key === b.dataset.key); if (en) goComponent(en); }
+});
+$('nlBtn').onclick = () => { const em = $('nlEmail').value.trim(); if (!/.+@.+\..+/.test(em)) { toast('Enter a valid email'); return; } track('newsletter_signup', { source: 'home' }); toast('Subscribed!'); $('nlEmail').value = ''; };
+$('sortSel').onchange = $('onlySale').onchange = () => { const r = current; if (r.view === 'category') renderCategory(r.arg, r.q); track('catalog_filter_changed', { sort: $('sortSel').value || 'featured', sale_only: $('onlySale').checked }); };
+
+/* ===================== CHECKOUT ===================== */
+function showFiles(files){
+  if (!files.length) { $('fileInfo').textContent = 'No file selected.'; return; }
+  const info = [...files].map(f => ({ name: f.name, kb: +(f.size / 1024).toFixed(1), type: f.type || 'unknown' }));
+  $('fileInfo').textContent = info.map(f => f.name + ' (' + f.kb + ' KB)').join(', ');
+  track('file_selected', { count: info.length, type: info[0].type, size_kb: info[0].kb, context: 'checkout' });
+}
+$('co-file').onchange = e => showFiles(e.target.files);
+const dz = $('dropZone');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => showFiles(e.dataTransfer.files));
+/* checkout submit is handled in the BACKEND + LOGIN block (placeOrder) */
+
+/* ===================== FORMS / COMPONENTS ===================== */
+$('contactForm').onsubmit = e => { e.preventDefault(); track('contact_form_submitted', { topic: $('cf-topic').value, rating: +$('cf-rate').value, has_attachment: !!$('cf-file').files.length }); toast('Message sent (demo)'); };
+$('ms-next').onclick = () => { document.querySelector('[data-step="1"]').style.display = 'none'; document.querySelector('[data-step="2"]').style.display = 'block'; track('multistep_next', { country: $('ms-country').value }); };
+$('ms-back').onclick = () => { document.querySelector('[data-step="2"]').style.display = 'none'; document.querySelector('[data-step="1"]').style.display = 'block'; };
+$('ms-done').onclick = () => { track('multistep_done', { country: $('ms-country').value, company: $('ms-co').value }); toast('Form complete'); };
+$('cmpTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) $('cmpTabBody').textContent = ['', 'Overview content.', 'Details content.', 'Reviews content.'][b.dataset.t]; });
+$('cmp-modal').onclick = () => $('dlgModal').showModal();
+$('cmp-toggle').onclick = () => { const t = $('cmp-toggle-el'); t.style.display = t.style.display === 'none' ? '' : 'none'; };
+$('cmp-delay').onclick = () => setTimeout(() => { const b = document.createElement('button'); b.className = 'btn primary'; b.id = 'delayed-btn'; b.textContent = 'I appeared after 3s'; $('dynArea').appendChild(b); }, 3000);
+$('cmp-rand').onclick = () => { const b = document.createElement('button'); b.className = 'btn dyn-' + rnd(6); b.textContent = 'Random class'; $('dynArea').appendChild(b); };
+$('cmp-rotid').onclick = e => { e.target.id = 'rot-' + rnd(5); };
+let rc = 0; $('rageZone').onclick = () => { rc++; $('rageZone').textContent = 'Clicked ' + rc + ' times'; };
+$('cmp-jserr').onclick = () => setTimeout(() => { throw new Error('Test JS error from Bazaar Demo'); }, 0);
+$('cmp-404').onclick = () => fetch('./missing-' + rnd(4)).then(r => log('net', 'fetch status ' + r.status)).catch(e => log('error', e.message));
+$('btnGuideName').onclick = () => { const n = $('guideName').value.trim(); if (n) callPendo('showGuideByName', n); };
+$('btnGuideId').onclick = () => { const n = $('guideId').value.trim(); if (n) callPendo('showGuideById', n); };
+$('btnListGuides').onclick = () => {
+  let l = []; try { l = (pendo.guides || []).map(g => ({ id: g.id, name: g.name, state: g.state })); } catch(e){}
+  log('api', 'Guides for this visitor', l); toast(l.length + ' guide(s): see log');
+};
+$('btnClearPendo').onclick = () => {
+  if (!confirm('Clear Pendo storage in this browser and reload?')) return;
+  [localStorage, sessionStorage].forEach(s => Object.keys(s).filter(k => /pendo/i.test(k) && k !== CFG).forEach(k => s.removeItem(k)));
+  document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(k => /pendo/i.test(k)).forEach(k => { document.cookie = k + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; });
+  location.reload();
+};
+$('set-save').onclick = () => { track('settings_saved', { email: $('set-email').checked, sms: $('set-sms').checked, dark: $('set-dark').checked }); toast('Settings saved'); };
+document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+/* ===================== CATALOG EDITOR ===================== */
+let draft = [];
+function openCatalog(){
+  draft = JSON.parse(JSON.stringify(catalog)); renderCatTable(); $('dlgCatalog').showModal();
+}
+function renderCatTable(){
+  const cats = [...new Set([...Object.keys(CAT_EMOJI), ...draft.map(p => p.cat)])];
+  $('catTable').querySelector('tbody').innerHTML = draft.map((p, i) => `<tr data-i="${i}">
+    <td>${i + 1}</td>
+    <td><input type="text" data-f="name" value="${esc(p.name)}" style="min-width:210px"></td>
+    <td><select data-f="cat">${cats.map(c => `<option ${c === p.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></td>
+    <td><select data-f="sec">${Object.entries(SECTIONS).map(([k, v]) => `<option value="${k}" ${k === p.sec ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+    <td><input type="number" data-f="price" value="${esc(p.price)}" min="0" style="width:90px"></td>
+    <td><input type="number" data-f="old" value="${esc(p.old)}" min="0" style="width:90px"></td>
+    <td><input type="text" data-f="emoji" value="${esc(p.emoji)}" style="width:54px"></td>
+    <td><button class="btn sm" data-del="${i}">✕</button></td></tr>`).join('');
+}
+$('catTable').addEventListener('input', e => {
+  const tr = e.target.closest('tr'); if (!tr || !e.target.dataset.f) return;
+  const p = draft[+tr.dataset.i], f = e.target.dataset.f;
+  p[f] = (f === 'price') ? Number(e.target.value) || 0 : (f === 'old' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value);
+});
+$('catTable').addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+$('catTable').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { draft.splice(+d.dataset.del, 1); renderCatTable(); } });
+$('catAdd').onclick = () => { draft.push({ id: 'p' + Date.now().toString(36), name: 'New product', cat: 'Clothes', sec: 'new', price: 999, old: '', emoji: '🛍️', badge: 'new', rating: 4 }); renderCatTable(); $('catTable').parentElement.scrollTop = 1e9; };
+$('catRound').onclick = () => { draft.forEach(p => { p.price = Math.max(9, Math.round(p.price / 10) * 10 - 1); if (p.old) p.old = Math.max(9, Math.round(p.old / 10) * 10 - 1); }); renderCatTable(); };
+$('catExport').onclick = () => navigator.clipboard.writeText(JSON.stringify(draft, null, 2)).then(() => toast('Catalog JSON copied'));
+$('catImport').onclick = () => { const t = prompt('Paste catalog JSON (array of products):'); if (!t) return; try { const a = JSON.parse(t); if (!Array.isArray(a)) throw 0; draft = a; renderCatTable(); } catch(e){ alert('Invalid JSON'); } };
+$('catReset').onclick = () => { if (confirm('Reset to default products and prices?')) { draft = JSON.parse(JSON.stringify(DEFAULT_CATALOG)); renderCatTable(); } };
+$('catSave').onclick = () => {
+  draft.forEach(p => { if (!p.id) p.id = 'p' + rnd(5); });
+  catalog = draft; store.set('bz_catalog', catalog);
+  Object.keys(cart).forEach(id => { if (!prodById(id)) delete cart[id]; }); wish = wish.filter(prodById); saveState();
+  $('dlgCatalog').close(); rerender(); toast('Catalog updated'); log('info', 'Catalog edited: ' + catalog.length + ' products');
+};
+$('btnEditCatalog').onclick = openCatalog;
+
+/* ===================== COUNTDOWN ===================== */
+const dealEnd = Date.now() + 3 * 864e5 + 5 * 36e5;
+setInterval(() => {
+  let s = Math.max(0, Math.floor((dealEnd - Date.now()) / 1000));
+  const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+  document.querySelectorAll('[data-timer]').forEach(t => [...t.querySelectorAll('b')].forEach((b, i) => b.textContent = v[i]));
+}, 1000);
+
+/* ===================== BACKEND + LOGIN (MSG91 OTP, guest, profile, orders) ===================== */
+const bk = () => String(store.get('bz_backend', '') || DEFAULT_BACKEND_URL || '').replace(/\/+$/, '');
+const m91 = () => Object.assign({}, MSG91_DEFAULTS, store.get('bz_msg91', {}) || {});
+const customChannels = () => store.get('bz_msg91_custom', true) !== false;
+let session = store.get('bz_session', null);               // { token, user, local? }
+const saveSession = () => store.set('bz_session', session);
+const sessionUser = () => (session && session.user) || null;
+const localMode = () => !bk() || !!(session && session.local);
+const errMsg = e => (e && typeof e === 'object') ? String(e.message || e.error || e.msg || e.reason || 'Something went wrong') : (e ? String(e) : 'Something went wrong');
+const apiErr = r => (r && r.data && r.data.message) || ('Request failed' + (r && r.status ? ' (' + r.status + ')' : ''));
+const safeKeys = d => (d && typeof d === 'object') ? Object.keys(d) : typeof d;
+const maskId = s => { s = String(s || ''); return s.includes('@') ? s[0] + '***' + s.slice(s.indexOf('@')) : '*'.repeat(Math.max(0, s.length - 3)) + s.slice(-3); };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function api(method, path, body, opts){
+  opts = opts || {};
+  const base = bk();
+  if (!base) return { ok: false, status: 0, data: { error: 'no_backend', message: 'Backend URL is not set. Open ⚙ Pendo Setup and add it.' } };
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const tok = opts.token !== undefined ? opts.token : (session && session.token);
+  if (tok) headers.Authorization = 'Bearer ' + tok;
+  try {
+    const r = await fetch(base + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    const ct = r.headers.get('content-type') || '';
+    const data = ct.includes('json') ? await r.json() : await r.text();
+    log('api', method + ' ' + path + ' → ' + r.status);
+    if (r.status === 401 && !opts.keepSession && session && tok && tok === session.token) handleSessionExpired();
+    return { ok: r.ok, status: r.status, data };
+  } catch (e) {
+    log('error', 'Backend unreachable: ' + e.message);
+    return { ok: false, status: 0, data: { error: 'network', message: 'Could not reach the backend. Check the URL in ⚙ Pendo Setup (and ALLOWED_ORIGINS on the backend).' } };
+  }
+}
+
+/* ---------- identity → Pendo ---------- */
+const COUNTRIES = ['India', 'United States', 'United Kingdom', 'United Arab Emirates', 'Singapore', 'Australia', 'Canada', 'Germany', 'France', 'Nepal', 'Sri Lanka', 'Bangladesh', 'Other'];
+const LANGS = [['en-IN', 'English (India)'], ['hi-IN', 'हिन्दी'], ['ta-IN', 'தமிழ்'], ['en-US', 'English (US)']];
+function ageGroup(dob){
+  if (!dob) return 'unknown';
+  const a = Math.floor((Date.now() - new Date(dob).getTime()) / 31557600000);
+  if (!(a >= 0 && a < 120)) return 'unknown';
+  return a < 18 ? 'under_18' : a < 25 ? '18_24' : a < 35 ? '25_34' : a < 45 ? '35_44' : a < 60 ? '45_59' : '60_plus';
+}
+const firstName = u => String(u.full_name || '').trim().split(/\s+/)[0] || '';
+function metaFromUser(u){
+  const A = 'anonymous', guest = u.kind === 'guest';
+  const ltv = Math.round(u.lifetime_value || 0);
+  const v = {
+    user_type: guest ? 'guest' : 'registered',
+    login_method: u.login_method || 'guest',
+    full_name: (!u.full_name || u.full_name === 'Guest') ? (guest ? 'Guest' : A) : u.full_name,
+    email: u.email || A,
+    country: u.country || 'Unknown', state: u.state || 'Unknown', city: u.city || 'Unknown', pincode: u.pincode || 'Unknown',
+    language: u.language || 'en-IN', gender: u.gender || 'unknown', age_group: ageGroup(u.date_of_birth),
+    marketing_opt_in: !!u.marketing_opt_in, profile_complete: !!u.profile_complete,
+    signup_date: String(u.created_at || '').slice(0, 10) || 'unknown',
+    total_orders: u.orders_count || 0, lifetime_value_inr: ltv,
+    delivered_orders: u.delivered_orders || 0, cancelled_orders: u.cancelled_orders || 0, returned_orders: u.returned_orders || 0,
+    last_order_status: u.last_order_status || 'none'
+  };
+  if (guest) v.guest_id = u.id;
+  if (PENDO_SEND_PHONE) v.phone = u.phone || A;
+  if (PENDO_SEND_STREET_ADDRESS) v.address_line = u.address_line || A;
+  const plan = guest ? 'free' : ltv >= 25000 ? 'platinum' : ltv >= 10000 ? 'gold' : ltv >= 3000 ? 'silver' : 'free';
+  const account = { id: guest ? 'guest-accounts' : 'acct-' + u.id, name: guest ? 'Guest shoppers' : (v.full_name !== A ? v.full_name : 'Customer'), plan, country: v.country, total_orders: v.total_orders, lifetime_value_inr: ltv };
+  return { visitor: v, account, visitorId: guest ? null : u.id };
+}
+function applyIdentity(u, opts){
+  opts = opts || {};
+  if (!u) {
+    cfg.anon = true;
+    cfg.visitor = { role: 'shopper', language: (cfg.visitor && cfg.visitor.language) || 'en-IN', beta_user: false, user_type: 'anonymous' };
+    cfg.account = { id: 'anonymous-accounts', name: 'Anonymous shoppers', plan: 'free', industry: 'retail', lifetime_value_inr: 0 };
+  } else {
+    const m = metaFromUser(u);
+    cfg.anon = !m.visitorId;
+    cfg.visitor = Object.assign({ role: (cfg.visitor && cfg.visitor.role) || 'shopper', beta_user: !!(cfg.visitor && cfg.visitor.beta_user) }, m.visitor, m.visitorId ? { id: m.visitorId } : {});
+    cfg.account = Object.assign({ industry: 'retail' }, cfg.account, m.account);
+  }
+  saveCfg();
+  if (opts.identify !== false) {
+    if (hasPendo()) callPendo(opts.update ? 'updateOptions' : 'identify', payload());
+    else log('info', 'Pendo is not loaded: identity saved, it is sent as soon as Pendo loads', { visitor: cfg.anon ? '(anonymous)' : cfg.visitor.id });
+  }
+  refreshStatus(); renderAcct();
+}
+function updateAuthUi(){
+  const u = sessionUser(), hl = $('hdr-login');
+  hl.textContent = !u ? 'Login' : (u.kind === 'guest' ? 'Guest' : '👋 ' + (firstName(u) || 'Account'));
+  hl.title = u ? 'Open my account' : 'Log in or sign up';
+  $('acctGuestBox').style.display = u ? 'none' : 'block';
+  $('acctMain').style.display = u ? 'block' : 'none';
+  $('acctKind').textContent = u ? (u.kind === 'guest' ? 'Guest' : 'Verified · ' + (u.login_method === 'email' ? 'email' : 'SMS')) : '';
+}
+function handleSessionExpired(){
+  session = null; saveSession(); ordersCache = null; applyIdentity(null);
+  toast('Your session expired. Please log in again.'); rerender();
+}
+async function refreshMe(){
+  if (!session || localMode()) return;
+  const r = await api('GET', '/api/me');
+  if (r.ok) { session.user = r.data.user; saveSession(); applyIdentity(session.user, { update: true }); }
+}
+async function doLogout(){
+  track('logout', { user_type: session && session.user ? session.user.kind : 'none' });
+  if (session && session.token && !localMode()) await api('POST', '/api/auth/logout', undefined, { keepSession: true });
+  session = null; saveSession(); ordersCache = null;
+  applyIdentity(null); toast('Logged out'); rerender();
+}
+
+/* ---------- profile form (used in the post-login dialog and on the account page) ---------- */
+function profileFormHtml(p){
+  return `<div class="pgrid">
+    <div class="full"><label for="${p}-name">Full name *</label><input type="text" id="${p}-name" autocomplete="name"></div>
+    <div><label for="${p}-email">Email <span class="vbadge" id="${p}-email-v"></span></label><input type="email" id="${p}-email" autocomplete="email"></div>
+    <div><label for="${p}-phone">Phone <span class="vbadge" id="${p}-phone-v"></span></label><input type="tel" id="${p}-phone" autocomplete="tel"></div>
+    <div><label for="${p}-country">Country</label><select id="${p}-country"><option value="">Select country</option>${COUNTRIES.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+    <div><label for="${p}-state">State / region</label><input type="text" id="${p}-state" autocomplete="address-level1"></div>
+    <div class="full"><label for="${p}-addr">Address</label><textarea id="${p}-addr" style="min-height:60px" autocomplete="street-address"></textarea></div>
+    <div><label for="${p}-city">City</label><input type="text" id="${p}-city" autocomplete="address-level2"></div>
+    <div><label for="${p}-pin">PIN / ZIP code</label><input type="text" id="${p}-pin" maxlength="12" autocomplete="postal-code"></div>
+    <div><label for="${p}-dob">Date of birth</label><input type="date" id="${p}-dob"></div>
+    <div><label for="${p}-gender">Gender</label><select id="${p}-gender"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div>
+    <div><label for="${p}-lang">Language</label><select id="${p}-lang">${LANGS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+    <div class="full"><label><input type="checkbox" id="${p}-mkt"> Send me offers and updates</label></div>
+  </div>`;
+}
+function fillProfile(p, u){
+  const set = (k, v) => { $(p + '-' + k).value = v == null ? '' : v; };
+  set('name', u.full_name === 'Guest' ? '' : u.full_name); set('email', u.email); set('phone', u.phone);
+  set('country', u.country === 'Unknown' ? '' : u.country); set('state', u.state); set('addr', u.address_line); set('city', u.city); set('pin', u.pincode);
+  set('dob', u.date_of_birth); set('gender', u.gender); set('lang', u.language || 'en-IN');
+  $(p + '-mkt').checked = !!u.marketing_opt_in;
+  $(p + '-email').readOnly = !!u.email_verified; $(p + '-phone').readOnly = !!u.phone_verified;
+  $(p + '-email-v').textContent = u.email_verified ? '✓ verified' : ''; $(p + '-phone-v').textContent = u.phone_verified ? '✓ verified' : '';
+}
+function readProfile(p){
+  const g = k => $(p + '-' + k).value.trim();
+  return { full_name: g('name'), email: g('email'), phone: g('phone'), country: g('country'), state: g('state'), address_line: g('addr'), city: g('city'), pincode: g('pin'),
+    date_of_birth: $(p + '-dob').value, gender: $(p + '-gender').value, language: $(p + '-lang').value, marketing_opt_in: $(p + '-mkt').checked };
+}
+async function saveProfile(p, msgId){
+  const msg = t => { $(msgId).textContent = t; };
+  const u = sessionUser(); if (!u) { msg('Please log in first.'); return false; }
+  const b = readProfile(p);
+  if (!b.full_name) { msg('Please enter your name.'); return false; }
+  if (b.email && !EMAIL_RE.test(b.email)) { msg('Enter a valid email address.'); return false; }
+  msg('Saving…');
+  if (localMode()) {
+    Object.assign(session.user, b);
+    session.user.profile_complete = (b.full_name && b.country && b.address_line && b.city && (b.email || b.phone)) ? 1 : 0;
+  } else {
+    const r = await api('PUT', '/api/me', b);
+    if (!r.ok) { msg(apiErr(r)); return false; }
+    session.user = r.data.user;
+  }
+  saveSession(); applyIdentity(session.user, { update: true });
+  track('profile_saved', { source: p === 'pf' ? 'after_login' : 'account_page', fields_filled: Object.values(b).filter(v => v !== '' && v !== false && v != null).length, complete: !!session.user.profile_complete });
+  msg(''); toast('Profile saved'); return true;
+}
+function openProfile(){ $('pf-msg').textContent = ''; fillProfile('pf', sessionUser()); track('profile_prompt_shown', {}); $('dlgProfile').showModal(); }
+
+/* ---------- MSG91 OTP widget (custom UI, exposeMethods) ---------- */
+let msg91State = 'idle';  // idle | loading | ready | failed
+function initMsg91(){
+  if (msg91State === 'loading' || msg91State === 'ready') return Promise.resolve();
+  msg91State = 'loading';
+  const m = m91();
+  return new Promise(resolve => {
+    window.configuration = {
+      widgetId: m.widgetId, tokenAuth: m.tokenAuth, exposeMethods: true, captchaRenderId: '',
+      success: d => log('api', 'MSG91 widget success callback (ignored: method callbacks are used)', safeKeys(d)),
+      failure: e => log('error', 'MSG91 widget failure callback', e)
+    };
+    const s = document.createElement('script');
+    s.src = 'https://verify.msg91.com/otp-provider.js'; s.async = true;
+    s.onload = () => {
+      try { initSendOTP(window.configuration); msg91State = 'ready'; log('info', 'MSG91 OTP widget initialised (exposeMethods: true)'); }
+      catch (e) { msg91State = 'failed'; log('error', 'initSendOTP failed: ' + e.message); }
+      resolve();
+    };
+    s.onerror = () => { msg91State = 'failed'; log('error', 'Could not load the MSG91 script (network or ad-blocker?)'); resolve(); };
+    document.head.appendChild(s);
+  });
+}
+function waitForOtpMethods(){
+  return new Promise((res, rej) => {
+    let n = 0;
+    const t = setInterval(() => {
+      if (typeof window.sendOtp === 'function' && typeof window.verifyOtp === 'function' && typeof window.retryOtp === 'function') { clearInterval(t); res(); }
+      else if (++n > 50) { clearInterval(t); rej(new Error('The OTP service did not start. Check the widget ID / token, that the widget is active in MSG91, and that nothing is blocking verify.msg91.com.')); }
+    }, 150);
+  });
+}
+const otp = {
+  send: id => new Promise((res, rej) => window.sendOtp(id, res, rej)),
+  retry: ch => new Promise((res, rej) => window.retryOtp(ch, res, rej)),
+  verify: code => new Promise((res, rej) => window.verifyOtp(code, res, rej))
+};
+/* The MSG91 docs do not name the field that holds the access token, so look in the likely places. */
+function extractAccessToken(d){
+  if (typeof d === 'string') return d.length > 20 ? d : '';
+  if (!d || typeof d !== 'object') return '';
+  const nested = d.data && typeof d.data === 'object' ? [d.data.token, d.data.message, d.data.accessToken] : [];
+  return [d.message, d.token, d.accessToken, d['access-token'], d.access_token].concat(nested).find(x => typeof x === 'string' && x.length > 20) || '';
+}
+
+/* ---------- login dialog ---------- */
+const CH_LABEL = { sms: 'SMS', voice: 'Voice call', whatsapp: 'WhatsApp', email: 'Email' };
+const CH_CODE = { sms: '11', voice: '4', whatsapp: '12', email: '3' };   // retryOtp channel values from the MSG91 docs
+const RESEND_WAIT = 30;
+const lg = { channel: 'sms', identifier: '', via: '', timer: null };
+let pendingCheckout = false;
+function loginMsg(t, kind){ const el = $('loginMsg'); el.textContent = t || ''; el.className = 'hint' + (kind ? ' ' + kind : ''); }
+function loginBusy(b){
+  ['lg-send', 'lg-verify', 'lg-guest', 'lg-change'].forEach(id => { $(id).disabled = b; });
+  document.querySelectorAll('#lg-resend button').forEach(x => { x.disabled = b || x.dataset.wait === '1'; });
+}
+function setChannel(ch){
+  lg.channel = ch;
+  document.querySelectorAll('#chanChips .chip').forEach(c => c.classList.toggle('on', c.dataset.ch === ch));
+  $('lg-mobile').style.display = ch === 'sms' ? 'block' : 'none';
+  $('lg-emailwrap').style.display = ch === 'email' ? 'block' : 'none';
+}
+function showStep(n){ $('lg-step1').style.display = n === 1 ? 'block' : 'none'; $('lg-step2').style.display = n === 2 ? 'block' : 'none'; }
+function resetLogin(){ clearInterval(lg.timer); lg.identifier = ''; $('lg-otp').value = ''; setChannel('sms'); showStep(1); loginMsg(''); loginBusy(false); }
+function openLogin(msg){
+  resetLogin(); if (msg) loginMsg(msg);
+  initMsg91();
+  if (!$('dlgLogin').open) $('dlgLogin').showModal();
+  track('login_dialog_opened', { from: current.view || 'unknown' });
+}
+function startResendTimer(){
+  clearInterval(lg.timer);
+  let left = RESEND_WAIT;
+  const btns = () => document.querySelectorAll('#lg-resend button');
+  btns().forEach(b => { b.dataset.wait = '1'; b.disabled = true; });
+  const tick = () => {
+    if (left <= 0) { clearInterval(lg.timer); btns().forEach(b => { b.dataset.wait = '0'; b.disabled = false; }); $('lg-timer').textContent = ''; return; }
+    $('lg-timer').textContent = 'You can request a new code in ' + left + 's';
+    left--;
+  };
+  tick(); lg.timer = setInterval(tick, 1000);
+}
+function showOtpStep(){
+  const email = lg.identifier.includes('@');
+  $('lg-dest').textContent = maskId(lg.identifier); $('lg-via').textContent = lg.via;
+  $('lg-resend').innerHTML = (email ? ['email'] : ['sms', 'voice', 'whatsapp']).map(c => `<button type="button" class="btn sm" data-rch="${c}" id="lg-resend-${c}">${email ? 'Resend email' : esc(CH_LABEL[c])}</button>`).join('');
+  showStep(2); $('lg-otp').value = ''; $('lg-otp').focus(); startResendTimer();
+}
+async function doSend(){
+  const email = lg.channel === 'email';
+  let id;
+  if (email) {
+    id = $('lg-email').value.trim().toLowerCase();
+    if (!EMAIL_RE.test(id)) { loginMsg('Enter a valid email address.', 'err'); return; }
+  } else {
+    const n = $('lg-phone').value.replace(/\D/g, '').replace(/^0+/, '');
+    if (n.length < 6 || n.length > 12) { loginMsg('Enter a valid mobile number.', 'err'); return; }
+    id = $('lg-cc').value + n;
+  }
+  if (!bk()) { loginMsg('The backend URL is not set yet. Open ⚙ Pendo Setup, add it, then try again. You can still continue as a guest.', 'err'); return; }
+  loginBusy(true); loginMsg('Sending code…');
+  try {
+    await initMsg91(); await waitForOtpMethods();
+    const r = await otp.send(id);
+    log('api', 'MSG91 sendOtp ok for ' + maskId(id), safeKeys(r));
+    lg.identifier = id; lg.via = email ? 'Email' : 'SMS';
+    loginMsg(''); showOtpStep();
+    track('login_otp_requested', { channel: email ? 'email' : 'sms' });
+  } catch (e) {
+    loginMsg(errMsg(e), 'err'); track('login_otp_failed', { stage: 'send', channel: email ? 'email' : 'sms' });
+  } finally { loginBusy(false); }
+}
+async function doResend(ch){
+  loginBusy(true); loginMsg('');
+  try {
+    await otp.retry(customChannels() ? CH_CODE[ch] : null);
+    lg.via = CH_LABEL[ch]; $('lg-via').textContent = lg.via;
+    loginMsg('Code sent by ' + CH_LABEL[ch] + '.', 'okm'); startResendTimer();
+    track('login_otp_resent', { channel: ch });
+  } catch (e) { loginMsg(errMsg(e), 'err'); track('login_otp_failed', { stage: 'resend', channel: ch }); }
+  finally { loginBusy(false); }
+}
+async function doVerify(){
+  const code = $('lg-otp').value.replace(/\s/g, '');
+  if (code.length < 4) { loginMsg('Enter the OTP you received.', 'err'); return; }
+  loginBusy(true); loginMsg('Verifying…');
+  try {
+    const d = await otp.verify(code);
+    const tok = extractAccessToken(d);
+    if (!tok) { log('error', 'No access token found in the verifyOtp response. Fields present:', safeKeys(d)); throw new Error('The code was accepted but no access token came back. Open the log at the bottom and check the verifyOtp response.'); }
+    const guestTok = session && session.user && session.user.kind === 'guest' && session.token ? session.token : '';
+    const r = await api('POST', '/api/auth/verify', { accessToken: tok, identifier: lg.identifier, channel: lg.via.toLowerCase() }, { token: guestTok, keepSession: true });
+    if (!r.ok) throw new Error(apiErr(r));
+    onLoggedIn(r.data);
+  } catch (e) { loginMsg(errMsg(e), 'err'); track('login_otp_failed', { stage: 'verify', channel: lg.via.toLowerCase() }); }
+  finally { loginBusy(false); }
+}
+function onLoggedIn(d){
+  session = { token: d.token, user: d.user }; saveSession(); ordersCache = null;
+  applyIdentity(d.user);
+  track('login_completed', { method: d.user.login_method, is_new_user: !!d.is_new, user_type: 'registered' });
+  $('dlgLogin').close(); toast(d.is_new ? 'Welcome! Your account is ready.' : 'Welcome back!');
+  if (!d.user.profile_complete) openProfile(); else afterAuth();
+}
+async function doGuest(){
+  if (session && session.user && session.user.kind === 'guest') { $('dlgLogin').close(); afterAuth(); return; }
+  loginBusy(true); loginMsg('');
+  try {
+    let data;
+    if (bk()) {
+      const r = await api('POST', '/api/auth/guest', undefined, { token: '', keepSession: true });
+      if (!r.ok) throw new Error(apiErr(r));
+      data = r.data;
+    } else {
+      data = { token: null, local: true, user: { id: 'guest_local_' + rnd(5), kind: 'guest', login_method: 'guest', full_name: 'Guest', country: 'Unknown', language: 'en-IN', created_at: new Date().toISOString(), orders_count: 0, lifetime_value: 0 } };
+    }
+    session = { token: data.token, user: data.user, local: !!data.local }; saveSession(); ordersCache = null;
+    applyIdentity(session.user);
+    track('guest_continued', { stored_on: session.local ? 'browser_only' : 'backend' });
+    $('dlgLogin').close(); toast('Continuing as a guest'); afterAuth();
+  } catch (e) { loginMsg(errMsg(e), 'err'); }
+  finally { loginBusy(false); }
+}
+function afterAuth(){
+  ordersCache = null;
+  if (['orders', 'account'].includes(current.view)) rerender();
+  if (pendingCheckout && !$('dlgProfile').open) { pendingCheckout = false; setTimeout(() => $('checkoutForm').requestSubmit(), 60); }
+}
+$('dlgLogin').addEventListener('close', () => { clearInterval(lg.timer); if (!session) pendingCheckout = false; });
+$('dlgProfile').addEventListener('close', afterAuth);
+$('pf-save').onclick = async () => { if (await saveProfile('pf', 'pf-msg')) $('dlgProfile').close(); };
+$('pf-skip').onclick = () => { track('profile_skipped', {}); $('dlgProfile').close(); };
+$('hdr-login').onclick = () => { if (!session) openLogin(); else location.hash = '#/account'; };
+$('acct-login').onclick = () => openLogin();
+$('lg-send').onclick = doSend; $('lg-verify').onclick = doVerify; $('lg-guest').onclick = doGuest;
+$('lg-change').onclick = () => { clearInterval(lg.timer); showStep(1); loginMsg(''); };
+$('lg-otp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doVerify(); } });
+$('lg-phone').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSend(); } });
+$('lg-email').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSend(); } });
+document.addEventListener('click', e => {
+  const c = e.target.closest('#chanChips .chip'); if (c) setChannel(c.dataset.ch);
+  const rb = e.target.closest('[data-rch]'); if (rb) doResend(rb.dataset.rch);
+  if (e.target.closest('[data-login]')) openLogin();
+});
+$('ap-save').onclick = () => saveProfile('ap', 'ap-msg');
+$('acct-logout').onclick = doLogout;
+
+/* ---------- account + orders ---------- */
+function renderAcct(){
+  $('acctMeta').textContent = JSON.stringify(payload(), null, 2);
+  updateAuthUi();
+  const u = sessionUser(); if (u) fillProfile('ap', u);
+}
+let ordersCache = null, ordersErr = '';
+const normOrder = o => o.created_at ? o : { id: o.id, created_at: o.date || '', status: 'placed', payment_method: o.pay || '', payment_status: o.pay === 'COD' ? 'pending_cod' : 'paid_demo', total: o.total, items_count: o.items, items: [] };
+async function loadOrders(){
+  ordersErr = '';
+  if (!session) { ordersCache = []; return; }
+  if (localMode()) { ordersCache = orders.map(normOrder).slice().reverse(); return; }
+  const r = await api('GET', '/api/orders');
+  if (r.ok) ordersCache = r.data.orders; else { ordersCache = []; ordersErr = apiErr(r); }
+}
+const STATUS_LABEL = { placed: 'Order placed', confirmed: 'Confirmed', packed: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned', refunded: 'Refunded' };
+const statusLabel = st => STATUS_LABEL[st] || String(st || '').replace(/_/g, ' ');
+const statusCls = st => ({ shipped: 'transit', out_for_delivery: 'transit', delivered: 'paid', cancelled: 'bad', returned: 'bad', refunded: 'warn' }[st] || '');
+const PAY_LABEL = { pending_cod: 'Cash on delivery · pay on arrival', paid_cod: 'Paid in cash on delivery', not_collected: 'No payment collected', refund_pending: 'Refund pending', refunded: 'Refunded' };
+const payInfo = o => PAY_LABEL[o.payment_status]
+  ? { text: PAY_LABEL[o.payment_status], cls: o.payment_status === 'pending_cod' ? 'cod' : o.payment_status === 'paid_cod' ? 'paid' : o.payment_status === 'not_collected' ? '' : 'warn' }
+  : { text: 'Paid (demo) · ' + (o.payment_method || ''), cls: 'paid' };
+const fmtWhen = iso => iso ? new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function timelineHtml(o){
+  const ev = (o.events && o.events.length) ? o.events : [{ created_at: o.created_at, to_status: 'placed', note: 'Order placed' }];
+  return '<ul class="tl" aria-label="Order status history">' + ev.map((e, i) => {
+    const last = i === ev.length - 1;
+    return `<li class="${last ? 'last ' : ''}${statusCls(e.to_status) === 'bad' ? 'bad' : ''}"><b>${esc(statusLabel(e.to_status))}</b><span class="when">${esc(fmtWhen(e.created_at))}</span>${e.note && e.note !== 'Order placed' ? `<div class="hint">${esc(e.note)}</div>` : ''}</li>`;
+  }).join('') + '</ul>';
+}
+function orderCard(o){
+  const pay = payInfo(o);
+  const rows = (o.items || []).map(i => `<tr><td>${esc(i.product_name)}</td><td>${esc(i.category)}</td><td>${money(i.unit_price)}</td><td>${i.quantity}</td><td>${money(i.line_total)}</td></tr>`).join('');
+  const addr = [o.delivery_name, o.delivery_address, o.delivery_city, o.delivery_state, o.delivery_pincode].filter(Boolean).join(', ');
+  return `<details class="ord" data-order-id="${esc(o.id)}" data-status="${esc(o.status)}"><summary><b>${esc(o.id)}</b><span class="hint">${esc(fmtWhen(o.created_at))}</span><span class="st-pill ${statusCls(o.status)}" data-role="order-status">${esc(statusLabel(o.status))}</span><span class="st-pill ${pay.cls}">${esc(pay.text)}</span><span style="margin-left:auto"><b>${money(o.total)}</b></span></summary>
+    <div class="oi">${timelineHtml(o)}${rows ? `<table><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="hint">Item details are not available for this order.</p>'}
+    <div class="sum" style="max-width:320px;margin-left:auto"><div><span>Subtotal</span><span>${money(o.subtotal)}</span></div>${o.discount ? `<div><span>Discount${o.coupon ? ' (' + esc(o.coupon) + ')' : ''}</span><span>− ${money(o.discount)}</span></div>` : ''}<div><span>Shipping</span><span>${o.shipping ? money(o.shipping) : 'Free'}</span></div><div><span>GST</span><span>${money(o.gst)}</span></div><div class="t"><span>Total</span><span>${money(o.total)}</span></div></div>
+    ${addr ? `<div class="hint">Deliver to: ${esc(addr)}</div>` : ''}</div></details>`;
+}
+async function renderOrders(){
+  const ids = ['ordersBody', 'acctOrders'];
+  if (ordersCache === null) { ids.forEach(id => { $(id).innerHTML = '<p class="hint">Loading…</p>'; }); await loadOrders(); }
+  const html = !session ? '<p class="hint">Log in, or continue as a guest, to see your orders. <button class="btn sm" data-login="1">Log in</button></p>'
+    : ordersErr ? '<p class="hint" style="color:#c0262d">' + esc(ordersErr) + '</p>'
+    : ordersCache.length ? ordersCache.map(orderCard).join('') : '<p class="hint">No orders yet. Place one from the checkout page.</p>';
+  ids.forEach(id => {
+    const box = $(id);
+    const open = new Set([...box.querySelectorAll('details.ord[open]')].map(d => d.dataset.orderId));
+    box.innerHTML = html;
+    if (open.size) box.querySelectorAll('details.ord').forEach(d => { if (open.has(d.dataset.orderId)) d.open = true; });
+  });
+}
+
+/* ---------- live order status: the page picks up changes made through the admin API ---------- */
+let polling = false;
+async function pollOrders(manual){
+  if (polling || !session || localMode()) return;
+  if (!manual && (document.hidden || !['orders', 'account'].includes(current.view))) return;
+  polling = true;
+  try {
+    const r = await api('GET', '/api/orders');
+    if (!r.ok) { if (manual) toast(apiErr(r)); return; }
+    const before = {}; (ordersCache || []).forEach(o => { before[o.id] = o.status; });
+    const fresh = r.data.orders, changes = [];
+    fresh.forEach(o => { if (before[o.id] && before[o.id] !== o.status) changes.push({ id: o.id, from: before[o.id], to: o.status }); });
+    const sig = list => JSON.stringify(list.map(o => [o.id, o.status, o.payment_status, (o.events || []).length]));
+    const differs = ordersCache === null || sig(fresh) !== sig(ordersCache);
+    ordersCache = fresh;
+    if (differs) renderOrders();
+    changes.forEach(c => {
+      toast('Order ' + c.id + ': ' + statusLabel(c.to));
+      track('order_status_update_seen', { order_id: c.id, from_status: c.from, to_status: c.to });
+      log('info', 'Order status changed: ' + c.id + ' ' + c.from + ' → ' + c.to);
+    });
+    if (changes.length) refreshMe();
+    else if (manual) toast(differs ? 'Orders updated' : 'Already up to date');
+  } finally { polling = false; }
+}
+setInterval(() => pollOrders(false), 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollOrders(false); });
+window.addEventListener('focus', () => pollOrders(false));
+const EXPORT_COLS = ['order_id', 'created_at', 'status', 'payment_method', 'payment_status', 'currency', 'subtotal', 'discount', 'shipping', 'gst', 'total', 'coupon', 'delivery_city', 'delivery_state', 'delivery_pincode', 'product_id', 'product_name', 'category', 'unit_price', 'quantity', 'line_total'];
+const csvCell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function exportOrders(fmt){
+  const list = ordersCache || [];
+  if (!list.length) { toast('No orders to export yet'); return; }
+  let text, type, name;
+  if (fmt === 'json') { text = JSON.stringify(list, null, 2); type = 'application/json'; name = 'my-orders.json'; }
+  else {
+    const rows = [];
+    list.forEach(o => (o.items && o.items.length ? o.items : [{}]).forEach(i => rows.push(EXPORT_COLS.map(c => csvCell(c === 'order_id' ? o.id : (i[c] !== undefined ? i[c] : o[c]))).join(','))));
+    text = [EXPORT_COLS.join(',')].concat(rows).join('\n'); type = 'text/csv'; name = 'my-orders.csv';
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  track('orders_exported', { format: fmt, orders: list.length });
+}
+$('ord-csv').onclick = $('ord-csv-2').onclick = () => exportOrders('csv');
+$('ord-json').onclick = $('ord-json-2').onclick = () => exportOrders('json');
+$('ord-refresh').onclick = $('ord-refresh-2').onclick = () => { pollOrders(true); };
+
+/* ---------- checkout: place order (COD needs no payment) ---------- */
+function prefillCheckout(){
+  const u = sessionUser(); if (!u) return;
+  const set = (id, v) => { const el = $(id); if (el && !el.value && v) el.value = v; };
+  set('co-name', u.full_name === 'Guest' ? '' : u.full_name); set('co-phone', u.phone); set('co-email', u.email);
+  set('co-addr', u.address_line); set('co-city', u.city); set('co-pin', u.pincode);
+  if (!$('co-state').value && u.state && [...$('co-state').options].some(o => o.text === u.state)) $('co-state').value = u.state;
+}
+function localOrder(pl){
+  const d = pl.delivery;
+  const o = { id: 'ORD-' + Date.now().toString(36).toUpperCase().slice(-5) + rnd(2).toUpperCase(), created_at: new Date().toISOString(), status: 'placed',
+    payment_method: pl.payment_method, payment_status: pl.payment_method === 'COD' ? 'pending_cod' : 'paid_demo', currency: 'INR',
+    subtotal: pl.items.reduce((a, i) => a + i.price * i.quantity, 0), discount: pl.discount, shipping: pl.shipping, gst: pl.gst, total: pl.total, coupon: pl.coupon || null,
+    items_count: pl.items.reduce((a, i) => a + i.quantity, 0), delivery_name: d.name, delivery_address: d.address, delivery_city: d.city, delivery_state: d.state, delivery_pincode: d.pincode,
+    items: pl.items.map(i => ({ product_id: i.product_id, product_name: i.product_name, category: i.category, unit_price: i.price, quantity: i.quantity, line_total: i.price * i.quantity })) };
+  orders.push(o); saveState();
+  const u = session.user; u.orders_count = (u.orders_count || 0) + 1; u.lifetime_value = (u.lifetime_value || 0) + o.total; saveSession();
+  return o;
+}
+async function placeOrder(e){
+  e.preventDefault();
+  const t = totals(), err = [], v = id => $(id).value.trim();
+  if (!t.count) err.push('Your cart is empty');
+  if (!v('co-name')) err.push('Name is required');
+  if (v('co-phone').replace(/\D/g, '').length < 8) err.push('A valid mobile number is required');
+  if (v('co-email') && !EMAIL_RE.test(v('co-email'))) err.push('Email looks invalid');
+  if (!v('co-addr')) err.push('Address is required');
+  if (!v('co-city')) err.push('City is required');
+  if (!$('co-terms').checked) err.push('Please accept the terms');
+  if (err.length) { $('coErr').textContent = err.join(' · '); track('checkout_validation_error', { errors: err.length }); return; }
+  $('coErr').textContent = '';
+  if (!session) { pendingCheckout = true; track('checkout_login_prompted', {}); openLogin('Log in with an OTP, or continue as a guest, to place your order.'); return; }
+  const pay = document.querySelector('input[name=pay]:checked').value;
+  const pl = {
+    items: cartItems().map(({ p, q }) => ({ product_id: p.id, product_name: p.name, category: p.cat, price: p.price, quantity: q })),
+    discount: t.disc, shipping: t.ship, gst: t.gst, total: t.total, coupon, gift: $('co-gift').checked, payment_method: pay, source: 'checkout',
+    delivery: { name: v('co-name'), phone: v('co-phone'), email: v('co-email'), address: v('co-addr'), city: v('co-city'), state: $('co-state').value, pincode: v('co-pin'), date: $('co-date').value }
+  };
+  const btn = $('btnPlaceOrder'); btn.disabled = true; btn.textContent = 'Placing order…';
+  let order, failed = '';
+  try {
+    if (localMode()) order = localOrder(pl);
+    else { const r = await api('POST', '/api/orders', pl); if (!r.ok) throw new Error(apiErr(r)); order = r.data.order; session.user = r.data.user; saveSession(); }
+  } catch (ex) { failed = errMsg(ex); }
+  btn.disabled = false; btn.textContent = 'Place order';
+  if (failed) { $('coErr').textContent = 'Could not place the order: ' + failed; track('order_failed', { payment_method: pay }); return; }
+  applyIdentity(session.user, { update: true });
+  track('purchase_completed', { order_id: order.id, revenue: t.total, items: t.count, payment_method: pay, payment_status: order.payment_status, cod: pay === 'COD', coupon: coupon || 'none', gift: $('co-gift').checked, state: $('co-state').value || 'n/a', user_type: session.user.kind });
+  cart = {}; coupon = ''; ordersCache = null; saveState();
+  $('successTitle').textContent = 'Order placed!';
+  $('successText').textContent = pay === 'COD'
+    ? 'Order ' + order.id + ' for ' + money(t.total) + ' is confirmed. Pay ' + money(t.total) + ' in cash when it arrives. Nothing was charged now.'
+    : 'Order ' + order.id + ' for ' + money(t.total) + ' via ' + pay + ' (demo only, nothing was charged).';
+  location.hash = '#/success';
+}
+$('checkoutForm').onsubmit = placeOrder;
+
+/* ---------- setup dialog: backend + MSG91 ---------- */
+function fillBackendFields(){
+  $('cfgBackend').value = store.get('bz_backend', '') || DEFAULT_BACKEND_URL;
+  const m = m91(); $('cfgWidgetId').value = m.widgetId; $('cfgTokenAuth').value = m.tokenAuth; $('cfgCustomCh').checked = customChannels();
+  $('backendStatus').textContent = '';
+}
+$('btnSetup').addEventListener('click', fillBackendFields);
+$('btnSaveBackend').onclick = () => {
+  const url = $('cfgBackend').value.trim().replace(/\/+$/, '');
+  if (url && !/^https?:\/\//i.test(url)) { $('backendStatus').textContent = 'The URL must start with https://'; return; }
+  store.set('bz_backend', url);
+  store.set('bz_msg91', { widgetId: $('cfgWidgetId').value.trim(), tokenAuth: $('cfgTokenAuth').value.trim() });
+  store.set('bz_msg91_custom', $('cfgCustomCh').checked);
+  $('backendStatus').textContent = 'Saved. Reload the page to apply changed MSG91 widget values.';
+  log('info', 'Backend settings saved', { backend: url || '(none)' });
+};
+$('btnTestBackend').onclick = async () => {
+  const url = $('cfgBackend').value.trim().replace(/\/+$/, '');
+  if (!url) { $('backendStatus').textContent = 'Enter the backend URL first.'; return; }
+  $('backendStatus').textContent = 'Testing…';
+  try {
+    const r = await fetch(url + '/api/health'); const d = await r.json();
+    $('backendStatus').textContent = d.ok ? 'Backend reachable. MSG91 auth key configured: ' + (d.msg91_authkey_configured ? 'yes' : 'NO (set the MSG91_AUTHKEY secret)') : 'Unexpected response from backend.';
+  } catch (e) { $('backendStatus').textContent = 'Could not reach the backend: ' + e.message + ' (check the URL and ALLOWED_ORIGINS).'; }
+};
+
+/* ---------- iframes ---------- */
+window.__frameCfg = () => ({ key: cfg.apiKey || DEFAULT_API_KEY, host: cfg.host || 'cdn.pendo.io', payload: payload() });
+function frameDoc(label, withPendo){
+  const snippet = "(function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];v=['initialize','identify','updateOptions','pageLoad','track'];for(w=0,x=v.length;w<x;++w)(function(m){o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);y=e.createElement(n);y.async=!0;y.src='https://'+c.host+'/agent/static/'+c.key+'/pendo.js';z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');pendo.initialize(c.payload);";
+  const pendoPart = withPendo
+    ? "try{var c=parent.__frameCfg&&parent.__frameCfg();if(c&&c.key){" + snippet + "out.textContent='Pendo snippet loaded inside this frame';}else{out.textContent='Pendo is not configured in the parent page yet';}}catch(err){out.textContent='Could not read parent config: '+err.message;}"
+    : "out.textContent='No Pendo snippet inside this frame (parent page only)';";
+  return '<!doctype html><html><head><meta charset="utf-8"><style>body{font:14px system-ui,sans-serif;margin:0;padding:12px;background:#fafbff;color:#222}button,input,select{font:inherit;padding:6px 10px;margin:3px 2px}h4{margin:0 0 8px}.box{border:1px solid #dde;padding:8px;border-radius:8px;margin-top:8px;background:#fff}</style></head><body>'
+    + '<h4 id="fr-title">' + label + '</h4><button id="fr-primary">Frame primary button</button><button id="fr-secondary">Secondary</button> <a href="#" id="fr-link">Frame link</a>'
+    + '<div class="box"><label>Name <input id="fr-name" placeholder="type here"></label><select id="fr-select"><option>One</option><option>Two</option></select><button id="fr-submit">Submit</button></div>'
+    + '<div id="fr-out" style="margin-top:8px;color:#555">Ready</div>'
+    + '<script>(function(){var out=document.getElementById("fr-out");'
+    + 'function send(t,id){out.textContent=t+": "+id+" @ "+new Date().toLocaleTimeString();try{parent.postMessage({source:"pizzacrm-frame",frame:' + JSON.stringify(label) + ',type:t,id:id},"*");}catch(e){}}'
+    + 'document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(t){if(t.tagName==="A")e.preventDefault();send("click",t.id);}});'
+    + 'window.addEventListener("message",function(e){if(e.data&&e.data.source==="pizzacrm-parent")out.textContent="Parent says: "+e.data.text;});'
+    + pendoPart + '})();<\/script></body></html>';
+}
+let framesLoaded = false;
+function renderIframes(){
+  $('frameA').srcdoc = frameDoc('Frame A', true);
+  $('frameB').srcdoc = frameDoc('Frame B', false);
+  $('frameC').src = 'https://example.com/';
+  $('frameD').src = 'https://www.openstreetmap.org/export/embed.html?bbox=73.70%2C18.40%2C74.00%2C18.65&layer=mapnik';
+  framesLoaded = true; $('if-status').textContent = 'Frames loaded at ' + new Date().toLocaleTimeString();
+  track('iframes_loaded', {});
+}
+$('if-reload').onclick = renderIframes;
+$('if-ping').onclick = () => { const w = $('frameA').contentWindow; if (w) { w.postMessage({ source: 'pizzacrm-parent', text: 'Ping from parent at ' + new Date().toLocaleTimeString() }, '*'); log('info', 'postMessage sent to frame A'); } };
+$('if-resize').onclick = () => $('framesWrap').classList.toggle('tall');
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.source !== 'pizzacrm-frame') return;
+  if (![$('frameA'), $('frameB')].some(f => f.contentWindow === e.source)) return;
+  log('click', 'iframe ' + d.frame + ' → ' + d.type + ' #' + d.id);
+  track('iframe_interaction', { frame: d.frame, element: d.id, type: d.type });
+});
+
+/* ===================== ROUTER ===================== */
+let current = { view: 'home' };
+function parseHash(){
+  const parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/').map(decodeURIComponent);
+  const v = parts[0];
+  if (v === 'category' && parts[1] === 'search') return { view: 'category', q: parts.slice(2).join('/'), arg: '' };
+  if (v === 'category') return { view: 'category', arg: parts[1] || 'Clothes' };
+  if (v === 'product') return { view: 'product', arg: parts[1] };
+  if (v === 'nested') return { view: 'nested', arg: parts[1] || 'level-1' };
+  return { view: v };
+}
+function rerender(){
+  const r = current;
+  if (r.view === 'home') renderHome();
+  if (r.view === 'category') renderCategory(r.arg, r.q);
+  if (r.view === 'product') renderProduct(r.arg);
+  if (r.view === 'wishlist') renderWish();
+  if (r.view === 'cart') renderCart();
+  if (r.view === 'checkout') { renderCheckout(); prefillCheckout(); }
+  if (r.view === 'orders') renderOrders();
+  if (r.view === 'account') { renderAcct(); renderOrders(); }
+  if (r.view === 'iframes' && !framesLoaded) renderIframes();
+  if (r.view === 'blog') renderBlog();
+  renderHomeNavOnly();
+}
+function renderHomeNavOnly(){
+  $('catMenu').innerHTML = categories().map(c => `<a href="#/category/${encodeURIComponent(c)}">${CAT_EMOJI[c] || '📦'} ${esc(c)}</a>`).join('');
+}
+function route(){
+  current = parseHash();
+  if (!document.querySelector('.view[data-view="' + current.view + '"]')) current = { view: 'home' };
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === current.view));
+  document.querySelectorAll('nav.main a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === current.view));
+  if (current.view === 'nested') { $('nestTitle').textContent = 'Nested page: ' + current.arg; $('nestName').textContent = current.arg; }
+  if (current.view === 'category') { $('sortSel').value = ''; $('onlySale').checked = false; if (current.q) $('searchInput').value = current.q; }
+  closeSuggest();
+  rerender(); window.scrollTo(0, 0);
+  if (pendingFocus) setTimeout(() => focusTarget(pendingFocus), 120);
+  log('route', 'Page view → ' + location.hash);
+  if (current.view === 'success') track('order_success_viewed', {});
+}
+window.addEventListener('hashchange', route);
+
+/* ===================== BOOT ===================== */
+$('acctProfileForm').innerHTML = profileFormHtml('ap');
+$('pf-form').innerHTML = profileFormHtml('pf');
+updateCounts(); refreshStatus(); updateAuthUi(); route();
+if (session && !session.local && bk()) refreshMe();
+if (bk()) log('info', 'Backend: ' + bk());
+else log('info', 'No backend URL set: OTP login is disabled and guest orders are kept in this browser only. Add it in ⚙ Pendo Setup.');
+if (cfg.apiKey || DEFAULT_API_KEY) installPendo(cfg.apiKey || DEFAULT_API_KEY, cfg.host || 'cdn.pendo.io');
+else log('info', 'Pendo not loaded. Click “Pendo Setup” in the top bar, paste your API key and load it.');
+</script>
+</body>
+</html>
