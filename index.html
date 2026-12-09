@@ -1876,6 +1876,7 @@ function fillBackendFields(){
   $('backendStatus').textContent = '';
 }
 $('btnSetup').addEventListener('click', fillBackendFields);
+fillBackendFields();   // also fill on page load, so the fields are never empty however the dialog is opened
 $('btnSaveBackend').onclick = () => {
   const url = $('cfgBackend').value.trim().replace(/\/+$/, '');
   if (url && !/^https?:\/\//i.test(url)) { $('backendStatus').textContent = 'The URL must start with https://'; return; }
@@ -1886,7 +1887,8 @@ $('btnSaveBackend').onclick = () => {
   log('info', 'Backend settings saved', { backend: url || '(none)' });
 };
 $('btnTestBackend').onclick = async () => {
-  const url = $('cfgBackend').value.trim().replace(/\/+$/, '');
+  const url = ($('cfgBackend').value.trim() || bk()).replace(/\/+$/, '');
+  if (!$('cfgBackend').value.trim() && url) $('cfgBackend').value = url;
   if (!url) { $('backendStatus').textContent = 'Enter the backend URL first.'; return; }
   $('backendStatus').textContent = 'Testing…';
   try {
