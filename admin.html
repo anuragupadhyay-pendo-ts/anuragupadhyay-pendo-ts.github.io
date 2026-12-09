@@ -50,7 +50,8 @@
       <div style="flex:2"><label for="key">Admin key (the ADMIN_KEY secret)</label><input id="key" type="password" style="width:100%" autocomplete="off"></div>
       <div style="flex:0"><button id="load">Load orders</button></div>
     </div>
-    <div class="hint" style="margin-top:6px">The key is kept only in this tab's memory. Close or reload the tab and it is forgotten.</div>
+    <label style="margin-top:8px;font-weight:400"><input type="checkbox" id="remember"> Remember the admin key in this browser (only tick this on your own computer)</label>
+    <div class="hint" style="margin-top:2px">Unticked, the key is forgotten when you close the tab.</div>
     <div class="msg" id="msg"></div>
   </div>
 
@@ -75,7 +76,10 @@
   const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n) || 0);
   const when = iso => iso ? new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
-  try { const v = JSON.parse(localStorage.getItem('bz_backend') || '""'); if (v) $('url').value = v; } catch (e) {}
+  const DEFAULT_BACKEND_URL = 'https://pizzacrm-api.anurag-upadhyay.workers.dev';
+  let saved = ''; try { saved = JSON.parse(localStorage.getItem('bz_backend') || '""'); } catch (e) {}
+  $('url').value = saved || DEFAULT_BACKEND_URL;
+  try { const k = localStorage.getItem('bz_admin_key'); if (k) { $('key').value = k; $('remember').checked = true; } } catch (e) {}
 
   function say(t, kind){ const m = $('msg'); m.textContent = t || ''; m.className = 'msg ' + (kind || ''); }
 
@@ -115,6 +119,7 @@
 
   async function load(){
     KEY = $('key').value;
+    try { if ($('remember').checked) localStorage.setItem('bz_admin_key', KEY); else localStorage.removeItem('bz_admin_key'); } catch (e) {}
     say('Loading…');
     try {
       const qs = new URLSearchParams();
