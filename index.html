@@ -12,6 +12,25 @@
   button{font:inherit;cursor:pointer}
   .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
   /* demo bar */
+  /* admin tools are hidden from shoppers; admin.html switches them on for this browser */
+  body:not(.tools){padding-bottom:84px}
+  body:not(.tools) #demoBar,body:not(.tools) #logDrawer{display:none!important}
+  .dummy-box{display:flex;gap:12px;align-items:flex-start;background:#fff6d1;border:2px solid #f2b705;border-radius:12px;padding:12px 14px;margin:0 0 14px;cursor:pointer;font-weight:400}
+  .dummy-box input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#e8465a}
+  .dummy-box b{display:block;font-size:15px;color:#3d3000}
+  .dummy-box small{display:block;color:#6b5a1a;margin-top:2px}
+  #btnPlaceOrder:disabled{background:#c9ccd6!important;border-color:#c9ccd6!important;color:#fff!important;cursor:not-allowed;box-shadow:none}
+  #cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:95;display:none;align-items:center;gap:14px;background:var(--brand);color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-weight:600}
+  #cartBar b{background:#fff;color:var(--brand);padding:6px 14px;border-radius:999px}
+  body.tools #cartBar{bottom:278px}
+  #infoBar{background:var(--dark);color:#fff;font-size:12.5px;border-top:1px solid #26304a}
+  #infoBar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:7px 20px}
+  #infoBar button{background:#26304a;color:#fff;border:1px solid #3b4870;border-radius:5px;padding:3px 10px;cursor:pointer}
+  #infoBar button:hover{background:#344068}
+  #metaTbl{width:100%;border-collapse:collapse;font-size:13px}
+  #metaTbl td{padding:5px 8px;border-bottom:1px solid #e4e8f2;vertical-align:top;word-break:break-word}
+  #metaTbl td:first-child{color:#6b7494;width:42%}
+  #metaTbl tr.sec td{font-weight:700;background:#f4f6fb;color:#1c2240}
   #demoBar{background:var(--dark);color:#fff;font-size:12.5px}
   #demoBar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 20px}
   #demoBar .warn{background:#ffd54a;color:#222;padding:2px 10px;border-radius:4px;font-weight:700}
@@ -201,16 +220,20 @@
     <button id="btnChangeVisitor">Change Visitor Id</button>
     <button id="btnChangeAccount">Change Account ID</button>
     <button id="btnUpdateMeta">Update Visitor Metadata</button>
+    <button id="btnLockTools" title="Hide these admin tools in this browser">Hide admin tools</button>
     <button id="btnEditCatalog" style="background:#e8465a;border-color:#e8465a">✏ Edit products &amp; prices (₹)</button>
     <span class="sp"></span>
     <span class="st" id="stAgent">Agent: not loaded</span>
-    <span class="st" id="stVisitor">Visitor: –</span>
-    <span class="st" id="stAccount">Account: –</span>
-    <span class="st" id="stNet">Pendo calls: 0</span>
-    <select id="selLang" aria-label="Language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="en-US">English (US)</option></select>
-    <select id="selCur" aria-label="Currency" disabled><option>INR ₹</option></select>
   </div>
 </div>
+
+<!-- ============ READ-ONLY PENDO INFO (visible to everyone) ============ -->
+<div id="infoBar"><div class="wrap">
+  <span class="st" id="stVisitor">Visitor: –</span>
+  <span class="st" id="stAccount">Account: –</span>
+  <span class="st" id="stNet">Pendo calls: 0</span>
+  <button id="btnViewMeta" type="button">View user metadata</button>
+</div></div>
 
 <!-- ============ HEADER ============ -->
 <header class="top" id="siteHeader">
@@ -338,9 +361,10 @@
   <div class="two">
     <form class="panel" id="checkoutForm" novalidate>
       <h3 style="margin-top:0">Delivery details</h3>
+      <label class="dummy-box" for="co-dummy"><input type="checkbox" id="co-dummy" data-dummy="co"><span><b>Use dummy data</b><small>Don't want to share your details? Tick this and sample delivery details are filled in for you. Anything you or your account already has is kept.</small></span></label>
       <div class="row">
         <div class="g"><label for="co-name">Full name</label><input type="text" id="co-name" required></div>
-        <div class="g"><label for="co-phone">Mobile number</label><input type="tel" id="co-phone" placeholder="98xxxxxx10"></div>
+        <div class="g"><label for="co-phone">Mobile number</label><input type="tel" id="co-phone" placeholder="98xxxxxx10" autocomplete="tel"></div>
       </div>
       <label for="co-email">Email</label><input type="email" id="co-email" required>
       <label for="co-addr">Address</label><textarea id="co-addr"></textarea>
@@ -369,6 +393,7 @@
         <button type="submit" class="btn primary" id="btnPlaceOrder">Place order</button>
         <a class="btn" href="#/cart" id="btnBackCart">Back to cart</a>
       </div>
+      <p class="hint" id="coHint"></p>
       <p class="hint" id="coErr" style="color:#c0262d"></p>
     </form>
     <div class="panel sum" id="checkoutSummary"></div>
@@ -584,6 +609,12 @@
   <div class="row" style="margin-top:12px"><button class="btn primary" id="applyVisitor">Apply (pendo.identify)</button><button class="btn" id="randVisitor">Random</button></div>
 </dialog>
 
+<dialog id="dlgMetaView" class="small">
+  <div class="dlg-h"><h3>User metadata sent to Pendo</h3><button class="btn sm" data-close="dlgMetaView" aria-label="Close">✕</button></div>
+  <p class="hint" style="margin-top:0">This is a read-only view of the visitor and account details this page currently sends to Pendo.</p>
+  <table id="metaTbl"></table>
+</dialog>
+
 <dialog id="dlgAccount" class="small">
   <div class="dlg-h"><h3>Change account ID</h3><button class="btn sm" data-close="dlgAccount">✕</button></div>
   <label for="newAccount">Account ID</label><input type="text" id="newAccount">
@@ -683,6 +714,8 @@
   <div class="row"><button class="btn primary" id="modal-confirm" data-close="dlgModal">Confirm</button><button class="btn" id="modal-cancel" data-close="dlgModal">Cancel</button></div>
 </dialog>
 
+<a id="cartBar" href="#/cart" aria-label="Go to cart"><span id="cartBarText"></span><b id="btnGoToCart">Go to cart →</b></a>
+
 <!-- ============ LOG ============ -->
 <div id="logDrawer">
   <div class="lb"><b>Live event log: what this page sent to Pendo</b>
@@ -693,6 +726,12 @@
 <script>
 /* ===== Optional: hardcode a key here instead of using the Pendo Setup dialog ===== */
 const DEFAULT_API_KEY = '8588fd98-b673-4dc9-be9f-2ecabba6df4e';
+
+/* Admin tools (Pendo setup, IDs, metadata, product editor, event log) are hidden from shoppers.
+   Open admin.html, load orders, then use "Show store tools" to switch them on in this browser. */
+const toolsOn = () => { try { return localStorage.getItem('bz_admin_tools') === '1'; } catch (e) { return false; } };
+document.body.classList.toggle('tools', toolsOn());
+window.addEventListener('storage', e => { if (e.key === 'bz_admin_tools') document.body.classList.toggle('tools', toolsOn()); });
 
 /* ===== Backend + MSG91 OTP login ===== */
 /* URL of your deployed backend (Cloudflare Worker). You can also set it at runtime in ⚙ Setup. */
@@ -787,6 +826,14 @@ const saveState = () => { store.set('bz_cart', cart); store.set('bz_wish', wish)
 function updateCounts(){
   $('cartCount').textContent = Object.values(cart).reduce((a, b) => a + b, 0);
   $('wishCount').textContent = wish.length;
+  updateCartBar();
+}
+function updateCartBar(){
+  const bar = $('cartBar'); if (!bar) return;
+  let n = 0, hide = false;
+  try { n = Object.values(cart).reduce((a, b) => a + b, 0); hide = !n || ['cart', 'checkout', 'success'].includes(current.view); } catch (e) { hide = true; }
+  bar.style.display = hide ? 'none' : 'flex';
+  $('cartBarText').textContent = '🛒 ' + n + (n === 1 ? ' item' : ' items') + ' in your cart';
 }
 const cartItems = () => Object.entries(cart).map(([id, q]) => ({ p: prodById(id), q })).filter(x => x.p);
 function totals(){
@@ -806,6 +853,15 @@ if (!cfg.visitor) cfg.visitor = { role: 'shopper', language: 'en-IN', beta_user:
 if (!cfg.account) cfg.account = { id: 'anonymous-accounts', name: 'Anonymous shoppers', plan: 'free', industry: 'retail', lifetime_value_inr: 0 };
 if (cfg.anon === undefined) cfg.anon = true;
 const saveCfg = () => store.set(CFG, cfg);
+function showMetaView(){
+  const pl = payload(), rows = [];
+  const add = (title, o) => { rows.push('<tr class="sec"><td colspan="2">' + title + '</td></tr>'); const ks = Object.keys(o).sort(); if (!ks.length) rows.push('<tr><td colspan="2">–</td></tr>'); ks.forEach(k => { const v = o[k]; rows.push('<tr><td>' + esc(k) + '</td><td>' + esc(v === '' || v == null ? '–' : typeof v === 'object' ? JSON.stringify(v) : String(v)) + '</td></tr>'); }); };
+  const vis = Object.assign({}, pl.visitor); if (cfg.anon) vis.id = '(anonymous)';
+  add('Visitor', vis); add('Account', pl.account);
+  $('metaTbl').innerHTML = rows.join('');
+  $('dlgMetaView').showModal();
+  track('user_metadata_viewed', { user_type: cfg.visitor.user_type || 'anonymous' });
+}
 function payload(){ const v = Object.assign({}, cfg.visitor); if (cfg.anon) delete v.id; return { visitor: v, account: Object.assign({}, cfg.account) }; }
 const hasPendo = () => !!(window.pendo && typeof pendo.identify === 'function');
 const pendoReady = () => { try { return !!(pendo.isReady && pendo.isReady()); } catch(e){ return false; } };
@@ -889,8 +945,6 @@ $('applyMeta').onclick = () => {
   Object.assign(cfg.account, { name: $('mAcctName').value, plan: $('mPlan').value, industry: $('mIndustry').value, lifetime_value_inr: Number($('mLtv').value) || 0 });
   saveCfg(); $('dlgMeta').close(); callPendo('updateOptions', payload()); toast('Metadata updated'); renderAcct();
 };
-$('selLang').onchange = () => { cfg.visitor.language = $('selLang').value; saveCfg(); callPendo('updateOptions', payload()); renderAcct(); };
-$('selLang').value = cfg.visitor.language || 'en-IN';
 
 function refreshStatus(){
   const loaded = !!(window.pendo && (pendo.VERSION || pendo.getVersion));
@@ -1062,6 +1116,7 @@ document.addEventListener('click', e => {
   if (act === 'remove') { const p = prodById(id); delete cart[id]; saveState(); renderCart(); track('remove_from_cart', { product_id: id, product_name: p && p.name }); }
 });
 document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#cartBar')) track('go_to_cart_clicked', { items: +$('cartCount').textContent });
   if (e.target.id === 'btnCheckout') { const t = totals(); track('checkout_started', { cart_value: t.total, items: t.count }); location.hash = '#/checkout'; }
   const bl = e.target.closest('.blog-link'); if (bl) { e.preventDefault(); const b = BLOGS[+bl.dataset.i]; track('blog_opened', { title: b.t, category: b.c }); toast('Opened: ' + b.t); }
 });
@@ -1101,8 +1156,7 @@ function getComponentIndex(){
     E('dm-account','Change Account ID button','Button',null,'btnChangeAccount','identify'),
     E('dm-meta','Update Visitor Metadata button','Button',null,'btnUpdateMeta','segment role plan city'),
     E('dm-catalog','Edit products & prices (INR) button','Button',null,'btnEditCatalog','catalog rupee price admin'),
-    E('dm-lang','Language selector','Control',null,'selLang','locale english hindi tamil'),
-    E('dm-cur','Currency selector (INR)','Control',null,'selCur','rupee money'),
+    E('dm-meta','View user metadata button','Button',null,'btnViewMeta','visitor data pendo what is sent'),
     E('ft','Footer','Section',null,'siteFooter','links contact address'),
     E('log','Live event log drawer','Component',null,'logDrawer','debug console track events'),
     // home sections
@@ -1202,7 +1256,8 @@ function searchProducts(q){
 }
 function searchComponents(q){
   const t = tokens(q); if (!t.length) return [];
-  return getComponentIndex().map(e => {
+  const hidden = e => { if (toolsOn()) return false; const el = /^[.\[#]/.test(e.target) ? document.querySelector(e.target) : document.getElementById(e.target); return !!(el && el.closest('#demoBar,#logDrawer')); };
+  return getComponentIndex().filter(e => !hidden(e)).map(e => {
     const n = e.name.toLowerCase(), h = n + ' ' + e.type.toLowerCase() + ' ' + e.kw.toLowerCase();
     if (!t.every(x => h.includes(x))) return null;
     let s = 0; t.forEach(x => { s += n.startsWith(x) ? 4 : n.includes(x) ? 3 : 1; });
@@ -1450,8 +1505,10 @@ function applyIdentity(u, opts){
 }
 function updateAuthUi(){
   const u = sessionUser(), hl = $('hdr-login');
-  hl.textContent = !u ? 'Login' : (u.kind === 'guest' ? 'Guest' : '👋 ' + (firstName(u) || 'Account'));
-  hl.title = u ? 'Open my account' : 'Log in or sign up';
+  const verified = !!u && u.kind !== 'guest';
+  hl.textContent = verified ? 'Logout' : 'Login';
+  hl.title = verified ? 'Log out' + (firstName(u) ? ' (' + firstName(u) + ')' : '') : 'Log in or sign up';
+  $('hdr-account').title = verified ? (firstName(u) || 'My account') : (u ? 'Guest account' : 'Account');
   $('acctGuestBox').style.display = u ? 'none' : 'block';
   $('acctMain').style.display = u ? 'block' : 'none';
   $('acctKind').textContent = u ? (u.kind === 'guest' ? 'Guest' : 'Verified · ' + (u.login_method === 'email' ? 'email' : 'SMS')) : '';
@@ -1475,6 +1532,7 @@ async function doLogout(){
 /* ---------- profile form (used in the post-login dialog and on the account page) ---------- */
 function profileFormHtml(p){
   return `<div class="pgrid">
+    <div class="full"><label class="dummy-box" for="${p}-dummy"><input type="checkbox" id="${p}-dummy" data-dummy="${p}"><span><b>Use dummy data</b><small>Prefer not to share your details? Tick this and sample details are filled into the empty fields.</small></span></label></div>
     <div class="full"><label for="${p}-name">Full name *</label><input type="text" id="${p}-name" autocomplete="name"></div>
     <div><label for="${p}-email">Email <span class="vbadge" id="${p}-email-v"></span></label><input type="email" id="${p}-email" autocomplete="email"></div>
     <div><label for="${p}-phone">Phone <span class="vbadge" id="${p}-phone-v"></span></label><input type="tel" id="${p}-phone" autocomplete="tel"></div>
@@ -1490,6 +1548,7 @@ function profileFormHtml(p){
   </div>`;
 }
 function fillProfile(p, u){
+  if ($(p + '-dummy')) $(p + '-dummy').checked = false; dummyFilled[p] = {};
   const set = (k, v) => { $(p + '-' + k).value = v == null ? '' : v; };
   set('name', u.full_name === 'Guest' ? '' : u.full_name); set('email', u.email); set('phone', u.phone);
   set('country', u.country === 'Unknown' ? '' : u.country); set('state', u.state); set('addr', u.address_line); set('city', u.city); set('pin', u.pincode);
@@ -1696,7 +1755,7 @@ $('dlgLogin').addEventListener('close', () => { clearInterval(lg.timer); if (!se
 $('dlgProfile').addEventListener('close', afterAuth);
 $('pf-save').onclick = async () => { if (await saveProfile('pf', 'pf-msg')) $('dlgProfile').close(); };
 $('pf-skip').onclick = () => { track('profile_skipped', {}); $('dlgProfile').close(); };
-$('hdr-login').onclick = () => { if (!session) openLogin(); else location.hash = '#/account'; };
+$('hdr-login').onclick = () => { const u = sessionUser(); if (u && u.kind !== 'guest') doLogout(); else openLogin(); };
 $('acct-login').onclick = () => openLogin();
 $('lg-send').onclick = doSend; $('lg-verify').onclick = doVerify; $('lg-guest').onclick = doGuest;
 $('lg-change').onclick = () => { clearInterval(lg.timer); showStep(1); loginMsg(''); };
@@ -1819,6 +1878,7 @@ function prefillCheckout(){
   set('co-name', u.full_name === 'Guest' ? '' : u.full_name); set('co-phone', u.phone); set('co-email', u.email);
   set('co-addr', u.address_line); set('co-city', u.city); set('co-pin', u.pincode);
   if (!$('co-state').value && u.state && [...$('co-state').options].some(o => o.text === u.state)) $('co-state').value = u.state;
+  updatePlaceOrder();
 }
 function localOrder(pl){
   const d = pl.delivery;
@@ -1831,16 +1891,51 @@ function localOrder(pl){
   const u = session.user; u.orders_count = (u.orders_count || 0) + 1; u.lifetime_value = (u.lifetime_value || 0) + o.total; saveSession();
   return o;
 }
+/* ---------- dummy data toggle (checkout + profile forms) ---------- */
+const DUMMY = { name: 'Test Shopper', phone: '9876543210', email: 'test.shopper@example.com', addr: '221B Demo Street, Sector 5', city: 'Pune', state: 'Maharashtra', pin: '411001', country: 'India' };
+const dummyFilled = {};
+document.addEventListener('change', e => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.dummy) return;
+  const p = t.dataset.dummy, filled = dummyFilled[p] = dummyFilled[p] || {};
+  Object.keys(DUMMY).forEach(k => {
+    const el = $(p + '-' + k); if (!el) return;
+    if (t.checked) { if (!el.value.trim() && !el.readOnly) { el.value = DUMMY[k]; if (el.value === DUMMY[k]) filled[k] = DUMMY[k]; } }
+    else if (filled[k] !== undefined && el.value === filled[k]) el.value = '';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  if (!t.checked) dummyFilled[p] = {};
+  track('dummy_data_toggled', { form: p === 'co' ? 'checkout' : 'profile', enabled: t.checked });
+  toast(t.checked ? 'Sample details filled in' : 'Sample details cleared');
+});
+const usedDummy = p => Object.entries(dummyFilled[p] || {}).some(([k, val]) => $(p + '-' + k) && $(p + '-' + k).value === val);
+
+/* ---------- Place order stays greyed out until everything required is filled ---------- */
+function checkoutMissing(){
+  const v = id => ($(id) ? $(id).value.trim() : '');
+  const m = [];
+  if (!totals().count) m.push('items in your cart');
+  if (!v('co-name')) m.push('full name');
+  if (v('co-phone').replace(/\D/g, '').length < 10) m.push('10-digit mobile number');
+  if (v('co-email') && !EMAIL_RE.test(v('co-email'))) m.push('a valid email (or leave it empty)');
+  if (!v('co-addr')) m.push('address');
+  if (!v('co-city')) m.push('city');
+  if (!v('co-state')) m.push('state');
+  if (!/^\d{6}$/.test(v('co-pin'))) m.push('6-digit PIN code');
+  if (!$('co-terms').checked) m.push('tick the terms checkbox');
+  return m;
+}
+function updatePlaceOrder(){
+  const b = $('btnPlaceOrder'); if (!b || b.dataset.busy) return;
+  const m = checkoutMissing();
+  b.disabled = m.length > 0;
+  $('coHint').textContent = m.length ? 'To place your order, add: ' + m.join(', ') + '.' : 'All set. You can place your order.';
+}
+['input', 'change'].forEach(ev => $('checkoutForm').addEventListener(ev, updatePlaceOrder));
+
 async function placeOrder(e){
   e.preventDefault();
-  const t = totals(), err = [], v = id => $(id).value.trim();
-  if (!t.count) err.push('Your cart is empty');
-  if (!v('co-name')) err.push('Name is required');
-  if (v('co-phone').replace(/\D/g, '').length < 8) err.push('A valid mobile number is required');
-  if (v('co-email') && !EMAIL_RE.test(v('co-email'))) err.push('Email looks invalid');
-  if (!v('co-addr')) err.push('Address is required');
-  if (!v('co-city')) err.push('City is required');
-  if (!$('co-terms').checked) err.push('Please accept the terms');
+  const t = totals(), v = id => $(id).value.trim();
+  const err = checkoutMissing().map(x => 'Missing: ' + x);
   if (err.length) { $('coErr').textContent = err.join(' · '); track('checkout_validation_error', { errors: err.length }); return; }
   $('coErr').textContent = '';
   if (!session) { pendingCheckout = true; track('checkout_login_prompted', {}); openLogin('Log in with an OTP, or continue as a guest, to place your order.'); return; }
@@ -1850,13 +1945,14 @@ async function placeOrder(e){
     discount: t.disc, shipping: t.ship, gst: t.gst, total: t.total, coupon, gift: $('co-gift').checked, payment_method: pay, source: 'checkout',
     delivery: { name: v('co-name'), phone: v('co-phone'), email: v('co-email'), address: v('co-addr'), city: v('co-city'), state: $('co-state').value, pincode: v('co-pin'), date: $('co-date').value }
   };
-  const btn = $('btnPlaceOrder'); btn.disabled = true; btn.textContent = 'Placing order…';
+  pl.dummy_data = usedDummy('co');
+  const btn = $('btnPlaceOrder'); btn.dataset.busy = '1'; btn.disabled = true; btn.textContent = 'Placing order…';
   let order, failed = '';
   try {
     if (localMode()) order = localOrder(pl);
     else { const r = await api('POST', '/api/orders', pl); if (!r.ok) throw new Error(apiErr(r)); order = r.data.order; session.user = r.data.user; saveSession(); }
   } catch (ex) { failed = errMsg(ex); }
-  btn.disabled = false; btn.textContent = 'Place order';
+  delete btn.dataset.busy; btn.textContent = 'Place order'; updatePlaceOrder();
   if (failed) { $('coErr').textContent = 'Could not place the order: ' + failed; track('order_failed', { payment_method: pay }); return; }
   applyIdentity(session.user, { update: true });
   track('purchase_completed', { order_id: order.id, revenue: t.total, items: t.count, payment_method: pay, payment_status: order.payment_status, cod: pay === 'COD', coupon: coupon || 'none', gift: $('co-gift').checked, state: $('co-state').value || 'n/a', user_type: session.user.kind });
@@ -1876,6 +1972,8 @@ function fillBackendFields(){
   $('backendStatus').textContent = '';
 }
 $('btnSetup').addEventListener('click', fillBackendFields);
+$('btnViewMeta').onclick = showMetaView;
+$('btnLockTools').onclick = () => { try { localStorage.removeItem('bz_admin_tools'); } catch (e) {} document.body.classList.remove('tools'); toast('Admin tools hidden. Use admin.html to show them again.'); updateCartBar(); };
 fillBackendFields();   // also fill on page load, so the fields are never empty however the dialog is opened
 $('btnSaveBackend').onclick = () => {
   const url = $('cfgBackend').value.trim().replace(/\/+$/, '');
@@ -1952,7 +2050,7 @@ function rerender(){
   if (r.view === 'product') renderProduct(r.arg);
   if (r.view === 'wishlist') renderWish();
   if (r.view === 'cart') renderCart();
-  if (r.view === 'checkout') { renderCheckout(); prefillCheckout(); }
+  if (r.view === 'checkout') { renderCheckout(); prefillCheckout(); updatePlaceOrder(); }
   if (r.view === 'orders') renderOrders();
   if (r.view === 'account') { renderAcct(); renderOrders(); }
   if (r.view === 'iframes' && !framesLoaded) renderIframes();
@@ -1970,7 +2068,7 @@ function route(){
   if (current.view === 'nested') { $('nestTitle').textContent = 'Nested page: ' + current.arg; $('nestName').textContent = current.arg; }
   if (current.view === 'category') { $('sortSel').value = ''; $('onlySale').checked = false; if (current.q) $('searchInput').value = current.q; }
   closeSuggest();
-  rerender(); window.scrollTo(0, 0);
+  rerender(); window.scrollTo(0, 0); updateCartBar();
   if (pendingFocus) setTimeout(() => focusTarget(pendingFocus), 120);
   log('route', 'Page view → ' + location.hash);
   if (current.view === 'success') track('order_success_viewed', {});

@@ -55,6 +55,17 @@
     <div class="msg" id="msg"></div>
   </div>
 
+  <div class="panel" id="toolsPanel" style="display:none">
+    <b>Store admin tools</b>
+    <div class="hint" style="margin:2px 0 8px">Pendo setup, visitor and account IDs, visitor metadata, the product and price editor and the live event log are hidden from shoppers. Show them in this browser to make changes.</div>
+    <div class="row" style="align-items:center">
+      <div style="flex:0"><button id="toolsOn">Show store tools</button></div>
+      <div style="flex:0"><button id="toolsOff" class="sec">Hide store tools</button></div>
+      <div style="flex:0"><a href="./#/home" id="openStore" target="_blank" rel="noopener">Open the store</a></div>
+      <div class="hint" id="toolsState" style="flex:2"></div>
+    </div>
+  </div>
+
   <div class="panel" id="filters" style="display:none">
     <div class="row">
       <div><label for="fStatus">Status</label><select id="fStatus"><option value="">All</option></select></div>
@@ -122,6 +133,12 @@
     </div>`;
   }
 
+  function toolsState(){
+    let on = false; try { on = localStorage.getItem('bz_admin_tools') === '1'; } catch (e) {}
+    $('toolsState').textContent = on ? 'Tools are ON in this browser. Reload the store tab to see them.' : 'Tools are OFF in this browser. Shoppers see a clean store.';
+  }
+  $('toolsOn').onclick = () => { try { localStorage.setItem('bz_admin_tools', '1'); } catch (e) {} toolsState(); };
+  $('toolsOff').onclick = () => { try { localStorage.removeItem('bz_admin_tools'); } catch (e) {} toolsState(); };
   async function checkOpen(){
     try {
       const base = ($('url').value || '').trim().replace(/\/+$/, '');
@@ -148,6 +165,7 @@
       $('fStatus').innerHTML = '<option value="">All</option>' + statuses.map(s => `<option value="${s}">${esc(label(s))}</option>`).join('');
       $('fStatus').value = cur;
       $('filters').style.display = 'block';
+      $('toolsPanel').style.display = 'block'; toolsState();
       $('list').innerHTML = d.orders.length ? d.orders.map(card).join('') : '<div class="panel hint">No orders match.</div>';
       say(d.orders.length + ' order' + (d.orders.length === 1 ? '' : 's') + ' loaded', 'ok');
     } catch (e) { say(e.message, 'err'); }
