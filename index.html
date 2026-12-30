@@ -879,7 +879,7 @@ function installPendo(key, host){
     for(w=0,x=v.length;w<x;++w)(function(m){o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
     y=e.createElement(n);y.async=!0;y.src='https://'+host+'/agent/static/'+key+'/pendo.js';
     y.onerror=function(){log('error','Failed to load Pendo agent from '+y.src+' (check key / region / ad-blocker)');};
-    y.onload=installZendesk;
+   // y.onload=installZendesk;
     z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);
   })(window,document,'script','pendo');
   pendo.initialize(payload()); log('api', 'pendo.initialize()', payload());
