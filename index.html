@@ -867,9 +867,63 @@ const hasPendo = () => !!(window.pendo && typeof pendo.identify === 'function');
 const pendoReady = () => { try { return !!(pendo.isReady && pendo.isReady()); } catch(e){ return false; } };
 const sc = f => { try { return f(); } catch(e){ return undefined; } };
 
-/* Zendesk Web Widget (pendoio-64502). It must load after the Pendo agent, otherwise Zendesk
-   shows its own launcher instead of using the Resource Center module. */
+/* Zendesk Web Widget (pendoio-64502), opened only from the Pendo Resource Center.
+   1. Load it only after the Resource Center exists, so it never sits on top of the RC icon.
+   2. Keep Zendesk's own launcher hidden; show the window only when the RC module asks for it.
+   3. This is the messaging widget. Pendo's "Zendesk Help Center" / "Zendesk Chat" modules send
+      classic "webWidget" commands, which are translated to "messenger" commands below. */
+const hasResourceCenter = () => !!sc(() => pendo.guides.some(g => g.attributes && g.attributes.resourceCenter && g.attributes.resourceCenter.isTopLevel));
 
+function installZendesk(){
+  if (document.getElementById('ze-snippet')) return;
+  if (!hasResourceCenter()) { setTimeout(installZendesk, 500); return; }
+  prepareZendesk(); /* must run before snippet.js, see below */
+  const s = document.createElement('script');
+  s.id = 'ze-snippet';
+  s.src = 'https://static.zdassets.com/ekr/snippet.js?key=69268605-f732-4712-90a9-cfeef78101c5';
+  s.onerror = function(){ log('error', 'Failed to load the Zendesk widget (check ad-blocker)'); };
+  document.head.appendChild(s);
+}
+
+function prepareZendesk(){
+  /* The Pendo agent sets up its Resource Center integration the moment window.zE first appears, so
+     our translating zE has to be there before snippet.js (which keeps an existing zE). The loaded
+     widget puts its real API on zEmbed. Commands sent before it is ready are held here, because
+     event listeners would otherwise be lost. */
+  const temporary = function(){ temporary._.push(arguments); };
+  temporary._ = [];
+  temporary.t = Date.now();
+  window.zEmbed = temporary;
+  const pending = [];
+  let ready = false;
+  const send = (...args) => ready ? window.zEmbed(...args) : void pending.push(args);
+  const wrapper = Object.assign(function(command, action, callback){
+    if (command === 'webWidget') {
+      if (['show', 'hide', 'open', 'close'].includes(action)) send('messenger', action);
+      return; /* classic settings have no messaging equivalent */
+    }
+    if (command === 'webWidget:on') {
+      if (action === 'close') send('messenger:on', 'close', callback);
+      return;
+    }
+    return send(...arguments);
+  }, temporary);
+  const hide = () => send('messenger', 'hide');
+  temporary('messenger', 'hide'); /* keeps the launcher from flashing up */
+  hide();
+  send('messenger:on', 'close', () => setTimeout(hide, 300));
+  window.zE = wrapper;
+  const wait = setInterval(() => {
+    if (!document.querySelector('iframe#launcher') || window.zEmbed === temporary || window.zEmbed === wrapper) return;
+    clearInterval(wait);
+    /* the widget ignores "open" and new listeners for a moment after drawing its frame */
+    setTimeout(() => {
+      ready = true;
+      window.zE = wrapper; /* in case the widget replaced it while loading */
+      pending.splice(0).forEach(args => send(...args));
+    }, 1500);
+  }, 100);
+}
 
 let snippetLoaded = false;
 function installPendo(key, host){
@@ -879,7 +933,7 @@ function installPendo(key, host){
     for(w=0,x=v.length;w<x;++w)(function(m){o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
     y=e.createElement(n);y.async=!0;y.src='https://'+host+'/agent/static/'+key+'/pendo.js';
     y.onerror=function(){log('error','Failed to load Pendo agent from '+y.src+' (check key / region / ad-blocker)');};
-   // y.onload=installZendesk;
+    y.onload=installZendesk;
     z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);
   })(window,document,'script','pendo');
   pendo.initialize(payload()); log('api', 'pendo.initialize()', payload());
@@ -2089,16 +2143,6 @@ if (bk()) log('info', 'Backend: ' + bk());
 else log('info', 'No backend URL set: OTP login is disabled and guest orders are kept in this browser only. Add it in ⚙ Pendo Setup.');
 if (cfg.apiKey || DEFAULT_API_KEY) installPendo(cfg.apiKey || DEFAULT_API_KEY, cfg.host || 'cdn.pendo.io');
 else log('info', 'Pendo not loaded. Click “Pendo Setup” in the top bar, paste your API key and load it.');
-</script>
-<script>  
-function installZendesk(){
-  if (document.getElementById('ze-snippet')) return;
-  const s = document.createElement('script');
-  s.id = 'ze-snippet';
-  s.src = 'https://static.zdassets.com/ekr/snippet.js?key=69268605-f732-4712-90a9-cfeef78101c5';
-  s.onerror = function(){ log('error', 'Failed to load the Zendesk widget (check ad-blocker)'); };
-  document.head.appendChild(s);
-}
 </script>
 </body>
 </html>
