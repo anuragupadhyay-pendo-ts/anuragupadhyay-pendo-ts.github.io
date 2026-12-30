@@ -869,14 +869,7 @@ const sc = f => { try { return f(); } catch(e){ return undefined; } };
 
 /* Zendesk Web Widget (pendoio-64502). It must load after the Pendo agent, otherwise Zendesk
    shows its own launcher instead of using the Resource Center module. */
-function installZendesk(){
-  if (document.getElementById('ze-snippet')) return;
-  const s = document.createElement('script');
-  s.id = 'ze-snippet';
-  s.src = 'https://static.zdassets.com/ekr/snippet.js?key=69268605-f732-4712-90a9-cfeef78101c5';
-  s.onerror = function(){ log('error', 'Failed to load the Zendesk widget (check ad-blocker)'); };
-  document.head.appendChild(s);
-}
+
 
 let snippetLoaded = false;
 function installPendo(key, host){
@@ -2096,6 +2089,16 @@ if (bk()) log('info', 'Backend: ' + bk());
 else log('info', 'No backend URL set: OTP login is disabled and guest orders are kept in this browser only. Add it in ⚙ Pendo Setup.');
 if (cfg.apiKey || DEFAULT_API_KEY) installPendo(cfg.apiKey || DEFAULT_API_KEY, cfg.host || 'cdn.pendo.io');
 else log('info', 'Pendo not loaded. Click “Pendo Setup” in the top bar, paste your API key and load it.');
+</script>
+<script>  
+function installZendesk(){
+  if (document.getElementById('ze-snippet')) return;
+  const s = document.createElement('script');
+  s.id = 'ze-snippet';
+  s.src = 'https://static.zdassets.com/ekr/snippet.js?key=69268605-f732-4712-90a9-cfeef78101c5';
+  s.onerror = function(){ log('error', 'Failed to load the Zendesk widget (check ad-blocker)'); };
+  document.head.appendChild(s);
+}
 </script>
 </body>
 </html>
