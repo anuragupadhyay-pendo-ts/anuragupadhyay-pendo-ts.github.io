@@ -208,6 +208,7 @@
   #logBody{overflow:auto;padding:6px 14px;font:12px/1.55 ui-monospace,Menlo,monospace;flex:1}
   #logBody div{border-bottom:1px solid #1d2640;padding:2px 0;white-space:pre-wrap;word-break:break-all}
   .t-track{color:#7ee0a8}.t-click{color:#9fb4ff}.t-route{color:#ffd37a}.t-api{color:#e0a3ff}.t-error{color:#ff8b8b}.t-net{color:#7fe0e0}.t-info{color:#c3cbe0}
+  html.ze-closed iframe#launcher{display:none!important}
 </style>
 </head>
 <body>
@@ -909,6 +910,16 @@ function prepareZendesk(){
     return send(...arguments);
   }, temporary);
   const hide = () => send('messenger', 'hide');
+  /* Zendesk's button is also its minimize button, so it must show while the chat is open. It is
+     hidden with CSS the moment it is clicked, instead of after Zendesk has reported "closed". */
+  const launcherShown = shown => document.documentElement.classList.toggle('ze-closed', !shown);
+  launcherShown(false);
+  send('messenger:on', 'open', () => {
+    launcherShown(true);
+    const frame = document.querySelector('iframe#launcher');
+    sc(() => frame.contentDocument.addEventListener('click', () => launcherShown(false), true));
+  });
+  send('messenger:on', 'close', () => launcherShown(false));
   temporary('messenger', 'hide'); /* keeps the launcher from flashing up */
   hide();
   send('messenger:on', 'close', () => setTimeout(hide, 300));
