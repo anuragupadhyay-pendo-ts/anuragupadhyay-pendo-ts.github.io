@@ -897,7 +897,20 @@ function prepareZendesk(){
   window.zEmbed = temporary;
   const pending = [];
   let ready = false;
-  const send = (...args) => ready ? window.zEmbed(...args) : void pending.push(args);
+  const closeCallbacks = [];
+  const send = (...args) => {
+    if (!ready) { pending.push(args); return; }
+    if (args[0] === 'messenger:on' && args[1] === 'close') closeCallbacks.push(args[2]);
+    window.zEmbed(...args);
+    /* don't wait for Zendesk's "open" event: after a reload it may not come */
+    if (args[0] === 'messenger' && args[1] === 'open') showMinimizeButton();
+  };
+  /* Leaving the page with the chat open would leave Pendo thinking its Zendesk module is still in
+     use, hiding the Resource Center icon on the next load. So report "closed" on the way out. */
+  window.addEventListener('pagehide', () => {
+    const chat = document.querySelector('iframe[title="Messaging window"]');
+    if (chat && getComputedStyle(chat).visibility !== 'hidden') closeCallbacks.forEach(done => sc(done));
+  });
   const wrapper = Object.assign(function(command, action, callback){
     if (command === 'webWidget') {
       if (['show', 'hide', 'open', 'close'].includes(action)) send('messenger', action);
@@ -914,12 +927,13 @@ function prepareZendesk(){
      hidden with CSS the moment it is clicked, instead of after Zendesk has reported "closed". */
   const launcherShown = shown => document.documentElement.classList.toggle('ze-closed', !shown);
   launcherShown(false);
-  send('messenger:on', 'open', () => {
+  const minimized = () => launcherShown(false);
+  function showMinimizeButton(){
     launcherShown(true);
-    const frame = document.querySelector('iframe#launcher');
-    sc(() => frame.contentDocument.addEventListener('click', () => launcherShown(false), true));
-  });
-  send('messenger:on', 'close', () => launcherShown(false));
+    sc(() => document.querySelector('iframe#launcher').contentDocument.addEventListener('click', minimized, true));
+  }
+  send('messenger:on', 'open', showMinimizeButton);
+  send('messenger:on', 'close', minimized);
   temporary('messenger', 'hide'); /* keeps the launcher from flashing up */
   hide();
   send('messenger:on', 'close', () => setTimeout(hide, 300));
